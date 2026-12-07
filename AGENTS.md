@@ -1,11 +1,11 @@
-# Project: StreamsHub MCP (Multi-Module)
+# Project: MCP (Multi-Module)
 
 Multi-module Quarkus mono-repo providing MCP (Model Context Protocol) servers for Kubernetes-based
 streaming platforms. Java 21, Quarkus 3.x, Strimzi API 1.3.x, Fabric8 Kubernetes client.
 
 ## Documentation Structure
 
-- **User docs**: `documentation/` -- Installation, configuration, usage, and troubleshooting for end users, written as modular AsciiDoc following the Strimzi convention: single-purpose `con-`/`proc-`/`ref-` module files under `documentation/modules/<topic>/`, stitched together by `documentation/assemblies/assembly-*.adoc`, with shared values (product names, counts, versions) in `documentation/shared/attributes.adoc`. Each MCP server has its own master book (e.g., `documentation/strimzi-mcp/strimzi-mcp.adoc`) that includes the assemblies; `documentation/index.adoc` is the top-level StreamsHub landing. Build to HTML with `./mvnw -N -Pdocs package` (the build fails on broken `include::`/`xref:` references).
+- **User docs**: `documentation/` -- Installation, configuration, usage, and troubleshooting for end users, written as modular AsciiDoc following the Strimzi convention: single-purpose `con-`/`proc-`/`ref-` module files under `documentation/modules/<topic>/`, stitched together by `documentation/assemblies/assembly-*.adoc`, with shared values (product names, counts, versions) in `documentation/shared/attributes.adoc`. Each MCP server has its own master book (e.g., `documentation/strimzi-mcp/strimzi-mcp.adoc`) that includes the assemblies; `documentation/index.adoc` is the top-level landing page. Build to HTML with `./mvnw -N -Pdocs package` (the build fails on broken `include::`/`xref:` references).
 - **Developer docs**: This file (`AGENTS.md`) -- Architecture, patterns, and conventions for developers
 - **Coding agent skills**: `.agents/skills/` -- Reusable skill files for coding agents (code review, test coverage, tool creation guides, system test guide). Referenced by Claude Code, Bob, Cursor, GitHub Copilot, and Windsurf.
 
@@ -55,12 +55,12 @@ Documentation updates are mandatory and must be completed before the task is con
 
 ## Modules
 
-- **`common`** (`streamshub-mcp-common`) - Generic Kubernetes helpers, DTOs, MCP framework utilities shared across modules
-- **`metrics-prometheus`** (`streamshub-metrics-prometheus`) - Prometheus/Thanos metrics provider (pluggable, replaceable JAR)
-- **`loki-log-provider`** (`streamshub-loki-log-provider`) - Loki log provider (pluggable, replaceable JAR)
-- **`opensearch-log-provider`** (`streamshub-opensearch-log-provider`) - OpenSearch log provider (pluggable, replaceable JAR)
-- **`strimzi-mcp`** (`strimzi-mcp`) - MCP Server for Strimzi: Kafka management tools and services
-- **`systemtest`** (`systemtest`) - End-to-end system tests against a real cluster (not part of `./mvnw test`; see `dev/docs/TESTING.md`)
+- **`common`** (`io.strimzi.mcp:common`) - Generic Kubernetes helpers, DTOs, MCP framework utilities shared across modules
+- **`metrics-prometheus-provider`** (`io.strimzi.mcp:metrics-prometheus-provider`) - Prometheus/Thanos metrics provider (pluggable, replaceable JAR)
+- **`loki-log-provider`** (`io.strimzi.mcp:loki-log-provider`) - Loki log provider (pluggable, replaceable JAR)
+- **`opensearch-log-provider`** (`io.strimzi.mcp:opensearch-log-provider`) - OpenSearch log provider (pluggable, replaceable JAR)
+- **`mcp-server`** (`io.strimzi.mcp:mcp-server`) - MCP Server for Strimzi: Kafka management tools and services
+- **`systemtest`** (`io.strimzi.mcp:systemtest`) - End-to-end system tests against a real cluster (not part of `./mvnw test`; see `dev/docs/TESTING.md`)
 
 ## Build & Test
 
@@ -68,7 +68,7 @@ Documentation updates are mandatory and must be completed before the task is con
 ./mvnw compile                      # compile all modules + checkstyle
 ./mvnw test                         # unit tests (no live cluster needed)
 ./mvnw verify -Pcoverage            # tests with JaCoCo coverage (reports in target/site/jacoco/)
-./mvnw quarkus:dev -pl strimzi-mcp  # dev mode on http://localhost:8080/mcp
+./mvnw quarkus:dev -pl mcp-server   # dev mode on http://localhost:8080/mcp
 ```
 
 `/q/health` and `/q/metrics` are on the Quarkus management interface (port 9000, 9001 in tests; `quarkus.management.enabled`, build time), not on the MCP port. In `@QuarkusTest`, use `@TestHTTPResource(value = "/metrics", management = true)` (the `/q` root is added for you).
@@ -81,7 +81,7 @@ Each module follows the package layout `config/`, `dto/`, `service/`, `util/` (p
 `resource/` in the server module). Look up individual classes with `git grep`; this section lists the main classes
 of each package, not every class.
 
-### Common module (`common/`, `io.streamshub.mcp.common`)
+### Common module (`common/`, `io.strimzi.mcp.common`)
 
 Generic, domain-agnostic building blocks shared by every module.
 
@@ -131,16 +131,16 @@ Generic, domain-agnostic building blocks shared by every module.
 
 ### Provider modules
 
-- **`metrics-prometheus/`** (`io.streamshub.mcp.metrics.prometheus`) — `PrometheusMetricsProvider`, `PrometheusClient`,
+- **`metrics-prometheus-provider/`** (`io.strimzi.mcp.metrics.prometheus`) — `PrometheusMetricsProvider`, `PrometheusClient`,
   `PrometheusAuthFilter`, `PrometheusConfig`, `PromQLSanitizer`.
-- **`loki-log-provider/`** (`io.streamshub.mcp.loki`) — `LokiLogProvider` (implements `LogCollectorProvider`), `LokiClient`,
+- **`loki-log-provider/`** (`io.strimzi.mcp.loki`) — `LokiLogProvider` (implements `LogCollectorProvider`), `LokiClient`,
   `LokiAuthFilter`, `LokiConfig` (label mapping, auth mode, lookbacks; `@DurationMin` constraints are validated at startup
   via quarkus-hibernate-validator), `LogQLSanitizer`.
-- **`opensearch-log-provider/`** (`io.streamshub.mcp.opensearch`) — `OpenSearchLogProvider` (implements
+- **`opensearch-log-provider/`** (`io.strimzi.mcp.opensearch`) — `OpenSearchLogProvider` (implements
   `LogCollectorProvider`), `OpenSearchClient`, `OpenSearchAuthFilter`, `OpenSearchConfig` (field mapping, auth mode,
   index pattern, filter lookback), `OpenSearchQuerySanitizer`.
 
-### MCP Server for Strimzi module (`strimzi-mcp/`, `io.streamshub.mcp.strimzi`)
+### MCP Server for Strimzi module (`mcp-server/`, `io.strimzi.mcp.server.strimzi`)
 
 - `tool/<domain>/` — MCP tool classes, thin wrappers without logic. Domains: `kafka`, `kafkatopic`, `kafkauser`,
   `kafkanodepool`, `kafkarebalance`, `kafkabridge`, `kafkaconnect`, `kafkamirrormaker2`, `draincleaner`, `operator`,
@@ -316,8 +316,8 @@ Three metadata fields are defined:
   `kafkabridge`, `kafkamirrormaker2`, `strimzi-pod-set`
 - **`composite`** (boolean, only when `true`) — tool aggregates multiple internal API calls
 
-Type constants are in `io.streamshub.mcp.common.config.ToolMetaFields` (common module).
-Resource constants are in `io.streamshub.mcp.strimzi.config.StrimziToolResources` (strimzi module).
+Type constants are in `io.strimzi.mcp.common.config.ToolMetaFields` (common module).
+Resource constants are in `io.strimzi.mcp.server.strimzi.config.StrimziToolResources` (strimzi module).
 
 ```java
 @MetaField(name = ToolMetaFields.TYPE, value = ToolMetaFields.Types.LIST)
@@ -544,14 +544,14 @@ Compose existing DTOs into a single report. Follow the naming pattern `Kafka*Dia
 
 ### Adding a new composite diagnostic tool
 
-1. Create the report DTO in `strimzi-mcp/src/.../strimzi/dto/`
-2. Create the diagnostic service in `strimzi-mcp/src/.../strimzi/service/` extending
+1. Create the report DTO in `mcp-server/src/.../strimzi/dto/`
+2. Create the diagnostic service in `mcp-server/src/.../strimzi/service/` extending
    `BaseDiagnosticService` (common/) — provides `objectMapper`, `triageMaxTokens`,
    `analysisMaxTokens`, `defaultTailLines`, and the `performSampling()`, `performAnalysisMrtr()`,
    `performTriage()` utility methods
 3. Add the `@Tool` method to `DiagnosticTools`
 4. Add the tool name to `McpDiscoveryTest.testToolDiscovery()` expected list
-5. Create a service test in `strimzi-mcp/src/test/.../strimzi/service/`
+5. Create a service test in `mcp-server/src/test/.../strimzi/service/`
 6. Run `./mvnw compile && ./mvnw test`
 
 ### Logging in diagnostic services
@@ -794,7 +794,7 @@ Constants are split across two modules:
 
 - **`KubernetesConstants`** (common) - standard Kubernetes labels, conditions, phases, container states,
   resource status, health status, and the generic `UNKNOWN` fallback value
-- **`StrimziConstants`** (strimzi-mcp) - Strimzi-specific label keys, kind values, component types,
+- **`StrimziConstants`** (mcp-server) - Strimzi-specific label keys, kind values, component types,
   and Drain Cleaner discovery values
 
 ### Use Strimzi API constants where available
@@ -855,9 +855,9 @@ Before adding a new constant, check if it already exists in `ResourceLabels`, `P
 
 ## Adding a New Strimzi Tool
 
-1. Create or update the DTO record in `strimzi-mcp/src/.../strimzi/dto/`
-2. Add the service method to the appropriate domain service in `strimzi-mcp/src/.../strimzi/service/`
-3. Add the `@Tool` method to the corresponding tools class in `strimzi-mcp/src/.../strimzi/tool/`
+1. Create or update the DTO record in `mcp-server/src/.../strimzi/dto/`
+2. Add the service method to the appropriate domain service in `mcp-server/src/.../strimzi/service/`
+3. Add the `@Tool` method to the corresponding tools class in `mcp-server/src/.../strimzi/tool/`
    - Include `@MetaField` annotations for `type` (from `ToolMetaFields`) and `resource` (from `StrimziToolResources`)
    - Add `@MetaField(name = ToolMetaFields.COMPOSITE, value = "true", type = MetaField.Type.BOOLEAN)` for composite tools
 4. Add the tool name to `McpDiscoveryTest.testToolDiscovery()` expected list
@@ -868,8 +868,8 @@ Before adding a new constant, check if it already exists in `ResourceLabels`, `P
 ## Adding a New Module
 
 1. Create a new directory at the repo root (e.g., `new-module/`)
-2. Add `pom.xml` with parent reference to `streamshub-mcp`
-3. Depend on `streamshub-mcp-common` for shared Kubernetes helpers
+2. Add `pom.xml` with parent reference to `io.strimzi.mcp:mcp`
+3. Depend on `io.strimzi.mcp:common` for shared Kubernetes helpers
 4. Add module to parent `pom.xml` `<modules>` list
 5. Add `META-INF/beans.xml` to `src/main/resources/` for CDI bean discovery
 
@@ -882,7 +882,7 @@ For detailed testing documentation including test locations, patterns, system te
 
 ### E2E (system test) best practices
 
-System tests live in `systemtest/src/test/java/io/streamshub/mcp/systemtest/` and extend `AbstractST`.
+System tests live in `systemtest/src/test/java/io/strimzi/mcp/systemtest/` and extend `AbstractST`.
 Every test calls MCP tools via `McpAssured.McpStreamableTestClient` and validates the JSON responses.
 
 #### Always validate response content, not just success/error status

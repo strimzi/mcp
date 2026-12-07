@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Moved to the Strimzi organisation** (#398, [proposal 160](https://github.com/strimzi/proposals/blob/main/160-mcp-servers.md)) -- breaking for upgrades from 0.3.0. The repository is `strimzi/mcp` and the container image is `quay.io/strimzi/mcp`. Maven artifacts use the `io.strimzi.mcp` groupId (`mcp`, `common`, `metrics-prometheus-provider`, `loki-log-provider`, `opensearch-log-provider`, `mcp-server`) and the Java packages moved from `io.streamshub.mcp` to `io.strimzi.mcp`, so the log category is now `io.strimzi.mcp`. The provider values drop the `streamshub-` prefix for `strimzi-` (`strimzi-kubernetes`, `strimzi-pod-scraping`, `strimzi-loki`, `strimzi-prometheus`, `strimzi-opensearch`); explicitly set `mcp.log.provider`/`mcp.metrics.provider` values must be updated, while the defaults change with them. The install manifests deploy to the `strimzi-mcp` namespace with resources and the `app.kubernetes.io/name` label renamed to `strimzi-mcp` (in-cluster URL `http://strimzi-mcp.strimzi-mcp.svc:8080/mcp`), so delete the 0.3.0 resources before applying them (see "Upgrading from 0.3.0" in the installation guide).
+
+### Fixed
+
+- **Log commands in the configuration docs** -- the `kubectl logs` examples select the server pods with `-l app.kubernetes.io/name=strimzi-mcp`. The `-l app=...` selector they used matched no pods.
+
+## [0.3.0] - 2026-12-04
+
 ### Added
 
 - **Configurable Strimzi operator discovery labels** -- `mcp.strimzi.operator.selector` (`MCP_STRIMZI_OPERATOR_SELECTOR`, default `app=strimzi`, so nothing changes by default) is an equality-based label selector, such as `app.kubernetes.io/name=my-strimzi,team=kafka`, that selects the Cluster Operator Deployments found by `list_strimzi_operators`, `get_strimzi_operator`, `get_strimzi_operator_config` and `get_strimzi_operator_logs` without a namespace, the operator sections of the cluster overview and diagnostics, `get_strimzi_events` for `StrimziOperator`, completions and resource watches. An operator installed with other labels (Helm overrides, OLM, internal charts) used to be invisible. The server logs the selector at startup and refuses to start with an empty, set-based or `!=` selector.
@@ -341,8 +351,9 @@ Initial release of the MCP Server for Strimzi.
 - Automatic namespace discovery on all tools
 - Dynamic parameter completions via live Kubernetes queries
 
-[Unreleased]: https://github.com/streamshub/streamshub-mcp/compare/v0.2.1...main
-[0.2.1]: https://github.com/streamshub/streamshub-mcp/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/streamshub/streamshub-mcp/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/streamshub/streamshub-mcp/compare/v0.0.1...v0.1.0
-[0.0.1]: https://github.com/streamshub/streamshub-mcp/releases/tag/v0.0.1
+[Unreleased]: https://github.com/strimzi/mcp/compare/v0.3.0...main
+[0.3.0]: https://github.com/strimzi/mcp/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/strimzi/mcp/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/strimzi/mcp/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/strimzi/mcp/compare/v0.0.1...v0.1.0
+[0.0.1]: https://github.com/strimzi/mcp/releases/tag/v0.0.1

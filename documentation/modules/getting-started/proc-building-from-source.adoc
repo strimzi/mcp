@@ -33,7 +33,7 @@ Both commands should succeed.
 [source,bash,subs="attributes+"]
 ----
 git clone {GitHubRepo}.git
-cd streamshub-mcp
+cd mcp
 ----
 
 == Step 2: Deploy Strimzi and a Kafka cluster
@@ -68,7 +68,7 @@ From the repository root, start the server in Quarkus dev mode:
 
 [source,bash]
 ----
-./mvnw quarkus:dev -pl strimzi-mcp
+./mvnw quarkus:dev -pl mcp-server
 ----
 
 *Verify the server is running* by opening a new terminal and running:

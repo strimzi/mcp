@@ -6,11 +6,11 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: streamshub-mcp-strimzi-openshift-ingress
+  name: strimzi-mcp-openshift-ingress
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: streamshub-mcp-strimzi
+      app.kubernetes.io/name: strimzi-mcp
   policyTypes:
     - Ingress
   ingress:

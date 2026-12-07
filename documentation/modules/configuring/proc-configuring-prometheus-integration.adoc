@@ -62,7 +62,7 @@ To enable Prometheus:
 [source,bash]
 ----
 QUARKUS_REST_CLIENT_PROMETHEUS_URL=http://prometheus.monitoring:9090
-MCP_METRICS_PROVIDER=streamshub-prometheus
+MCP_METRICS_PROVIDER=strimzi-prometheus
 ----
 
 Alternatively, resolve the Prometheus service URL dynamically and set it on the running deployment:
@@ -73,9 +73,9 @@ Alternatively, resolve the Prometheus service URL dynamically and set it on the 
 PROM_URL=$(kubectl -n monitoring get svc prometheus-operated -o jsonpath='{.spec.clusterIP}')
 
 # Configure MCP server
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_PROMETHEUS_URL=http://${PROM_URL}:9090 \
-  MCP_METRICS_PROVIDER=streamshub-prometheus
+  MCP_METRICS_PROVIDER=strimzi-prometheus
 ----
 
 [id='prometheus-authentication-{context}']
@@ -110,12 +110,12 @@ You can also store credentials in a Secret and reference them on the deployment:
 [source,bash]
 ----
 # Create Secret with token
-kubectl -n streamshub-mcp create secret generic prometheus-auth \
+kubectl -n strimzi-mcp create secret generic prometheus-auth \
   --from-literal=username=your-username \
   --from-literal=password=your-password
 
 # Update Deployment to use Secret
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_METRICS_PROMETHEUS_AUTH_MODE=basic \
   --from=secret/prometheus-auth
 ----
@@ -136,7 +136,7 @@ Then configure the MCP server to use the Thanos querier:
 [source,bash]
 ----
 QUARKUS_REST_CLIENT_PROMETHEUS_URL=https://thanos-querier.openshift-monitoring.svc:9091
-MCP_METRICS_PROVIDER=streamshub-prometheus
+MCP_METRICS_PROVIDER=strimzi-prometheus
 MCP_METRICS_PROMETHEUS_AUTH_MODE=sa-token
 QUARKUS_TLS_TRUST_ALL=true
 ----
@@ -167,7 +167,7 @@ QUARKUS_REST_CLIENT_PROMETHEUS_KEY_STORE_TYPE=PKCS12
 [source,bash]
 ----
 # Check MCP server logs
-kubectl -n streamshub-mcp logs -l app=streamshub-mcp-strimzi
+kubectl -n strimzi-mcp logs -l app.kubernetes.io/name=strimzi-mcp
 
 # Test metrics query through your AI assistant
 # Ask: "Query Kafka metrics for mcp-cluster"

@@ -72,7 +72,7 @@ For production Kubernetes deployments.
 - 2 replicas
 - Higher resource requests and limits
 - Finite rate limits (30 log / 60 metrics / 120 general requests per minute, counted per pod and shared by all clients of that pod) from the generated `strimzi-mcp-defaults` ConfigMap
-- NetworkPolicy admitting only pods in the `streamshub-mcp` namespace (the endpoint has no authentication; add a policy for your clients' namespaces and, if a PodMonitor scrapes the server, for the Prometheus namespace on port `management` only)
+- NetworkPolicy admitting only pods in the `strimzi-mcp` namespace (the endpoint has no authentication; add a policy for your clients' namespaces and, if a PodMonitor scrapes the server, for the Prometheus namespace on port `management` only)
 - Optional ConfigMap (`strimzi-mcp-config`) and Secret (`strimzi-mcp-secrets`) for configuration via `envFrom`
 
 ```bash
@@ -111,13 +111,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: strimzi-mcp-config
-  namespace: streamshub-mcp
+  namespace: strimzi-mcp
 data:
   MCP_LOG_TAIL_LINES: "500"
-  MCP_METRICS_PROVIDER: "streamshub-prometheus"
+  MCP_METRICS_PROVIDER: "strimzi-prometheus"
   QUARKUS_REST_CLIENT_PROMETHEUS_URL: "http://prometheus.monitoring:9090"
   # OpenSearch log provider (uncomment to use instead of default Kubernetes logs)
-  # MCP_LOG_PROVIDER: "streamshub-opensearch"
+  # MCP_LOG_PROVIDER: "strimzi-opensearch"
   # QUARKUS_REST_CLIENT_OPENSEARCH_URL: "http://opensearch.opensearch:9200"
   # MCP_LOG_OPENSEARCH_AUTH_MODE: "none"
   # Strimzi operator installed with labels other than app=strimzi (default)
@@ -126,20 +126,20 @@ data:
 
 ## Customization
 
-The base manifests use `quay.io/streamshub/strimzi-mcp:latest`, which Kubernetes always pulls. Release tags pin the version in `base/kustomization.yaml`.
+The base manifests use `quay.io/strimzi/mcp:latest`, which Kubernetes always pulls. Release tags pin the version in `base/kustomization.yaml`.
 Override the container image:
 
 ```bash
 cd install/strimzi-mcp/base
-kustomize edit set image quay.io/streamshub/strimzi-mcp=my-registry.io/my-org/strimzi-mcp:1.0.0
+kustomize edit set image quay.io/strimzi/mcp=my-registry.io/my-org/mcp:1.0.0
 kubectl apply -k ../overlays/prod/
 ```
 
 ## Sensitive RBAC
 
 The sensitive Role grants access to Secrets and `pods/proxy` (for direct metrics scraping).
-These are not included in any overlay by default. The default `streamshub-pod-scraping` metrics provider needs `pods/proxy`;
-without this Role, switch to the Prometheus provider (`MCP_METRICS_PROVIDER=streamshub-prometheus`).
+These are not included in any overlay by default. The default `strimzi-pod-scraping` metrics provider needs `pods/proxy`;
+without this Role, switch to the Prometheus provider (`MCP_METRICS_PROVIDER=strimzi-prometheus`).
 
 To grant sensitive permissions in the namespaces where you need them:
 
@@ -154,13 +154,13 @@ kubectl apply -f install/strimzi-mcp/optional/rolebinding-sensitive.yaml -n <kaf
 
 ## OpenSearch
 
-When using the OpenSearch log provider (`MCP_LOG_PROVIDER=streamshub-opensearch`), no special Kubernetes RBAC is required.
+When using the OpenSearch log provider (`MCP_LOG_PROVIDER=strimzi-opensearch`), no special Kubernetes RBAC is required.
 The MCP server connects to OpenSearch over HTTP/HTTPS and authenticates using the configured auth mode (`none`, `basic`, `bearer-token`, or `sa-token`).
 
 Configure via environment variables or the ConfigMap:
 
 ```yaml
-MCP_LOG_PROVIDER: "streamshub-opensearch"
+MCP_LOG_PROVIDER: "strimzi-opensearch"
 QUARKUS_REST_CLIENT_OPENSEARCH_URL: "http://opensearch.opensearch:9200"
 MCP_LOG_OPENSEARCH_AUTH_MODE: "none"
 ```
@@ -168,7 +168,7 @@ MCP_LOG_OPENSEARCH_AUTH_MODE: "none"
 For OpenShift with ECK Operator (basic auth + TLS):
 
 ```yaml
-MCP_LOG_PROVIDER: "streamshub-opensearch"
+MCP_LOG_PROVIDER: "strimzi-opensearch"
 QUARKUS_REST_CLIENT_OPENSEARCH_URL: "https://elasticsearch-es-http.elasticsearch-logging.svc:9200"
 MCP_LOG_OPENSEARCH_AUTH_MODE: "basic"
 QUARKUS_TLS_TRUST_ALL: "true"
@@ -199,7 +199,7 @@ not exposed by the Service; `/q/health` is there too). To enable scraping, apply
 (requires the Prometheus Operator CRD to be installed):
 
 ```bash
-kubectl apply -f install/strimzi-mcp/optional/podmonitor.yaml -n streamshub-mcp
+kubectl apply -f install/strimzi-mcp/optional/podmonitor.yaml -n strimzi-mcp
 ```
 
 This creates a PodMonitor that scrapes `mcp.tool.calls` and `mcp.tool.call.duration` metrics from the MCP server pods.
@@ -212,8 +212,8 @@ If you use a ServiceMonitor instead, add a `management` port (9000) to the Servi
 kubectl apply -k install/strimzi-mcp/overlays/prod/ --dry-run=client
 
 # Check deployment status
-kubectl -n streamshub-mcp rollout status deployment/streamshub-mcp-strimzi
+kubectl -n strimzi-mcp rollout status deployment/strimzi-mcp
 
 # Verify pods are running
-kubectl -n streamshub-mcp get pods
+kubectl -n strimzi-mcp get pods
 ```

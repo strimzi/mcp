@@ -1,7 +1,7 @@
-# StreamsHub MCP Server - Tool Test Plan
+# Strimzi MCP Server - Tool Test Plan
 
 This test plan is designed to be executed by a code agent (Claude Code, GPT, Copilot, etc.)
-connected to the StreamsHub MCP server via MCP protocol. The server must be running against
+connected to the Strimzi MCP server via MCP protocol. The server must be running against
 a dev Kubernetes cluster provisioned using the project's `dev/manifests/` and `dev/scripts/setup-strimzi.sh`.
 
 > **Note:** This test plan works on both OpenShift and plain Kubernetes (kind). Checks that differ are tagged
@@ -1216,9 +1216,9 @@ pod does not restart) and point the server at it:
 
 ```
 kubectl -n strimzi label deploy strimzi-cluster-operator mcp-test/selector=custom
-kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_STRIMZI_OPERATOR_SELECTOR=mcp-test/selector=custom
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi --timeout=300s
-kubectl -n streamshub-mcp logs deploy/streamshub-mcp-strimzi | grep "label selector"
+kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_STRIMZI_OPERATOR_SELECTOR=mcp-test/selector=custom
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp --timeout=300s
+kubectl -n strimzi-mcp logs deploy/strimzi-mcp | grep "label selector"
 ```
 
 ```
@@ -1239,8 +1239,8 @@ Parameters: {}
 Cleanup:
 
 ```
-kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_STRIMZI_OPERATOR_SELECTOR-
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi --timeout=300s
+kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_STRIMZI_OPERATOR_SELECTOR-
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp --timeout=300s
 kubectl -n strimzi label deploy strimzi-cluster-operator mcp-test/selector-
 ```
 
@@ -1418,7 +1418,7 @@ Parameters: {}
 ```
 
 > Manual: remove the sensitive RoleBinding in `strimzi-drain-cleaner` first
-> (`kubectl -n strimzi-drain-cleaner delete rolebinding streamshub-mcp-strimzi-sensitive`), and re-grant it afterwards
+> (`kubectl -n strimzi-drain-cleaner delete rolebinding strimzi-mcp-sensitive`), and re-grant it afterwards
 > (`kubectl apply -n strimzi-drain-cleaner -f install/strimzi-mcp/optional/rolebinding-sensitive.yaml`; no redeploy is needed). Reading the Drain Cleaner TLS Secret now returns `403 Forbidden`.
 
 **Expected:**
@@ -1903,7 +1903,7 @@ Parameters: {
 - [ ] Data points spaced ~60 seconds apart
 - [ ] Throughput values present (bytes in/out rates)
 - [ ] With the Prometheus provider (the dev default), `message` does not mention an ignored range
-- [ ] With the pod-scraping provider (`MCP_METRICS_PROVIDER=streamshub-pod-scraping`), `message` ends with `The pod-scraping metrics provider returns current values only: the requested time range was ignored.`
+- [ ] With the pod-scraping provider (`MCP_METRICS_PROVIDER=strimzi-pod-scraping`), `message` ends with `The pod-scraping metrics provider returns current values only: the requested time range was ignored.`
 
 ### T14.4 - Get Kafka Exporter Metrics
 
@@ -2430,12 +2430,12 @@ Parameters: { "clusterName": "mcp-cluster", "namespace": "strimzi-kafka", "since
 
 ### T16.10 - Provider name that matches no provider
 
-Setup (restore afterwards with the original values, `streamshub-loki` and `streamshub-prometheus` on the dev deployment):
+Setup (restore afterwards with the original values, `strimzi-loki` and `strimzi-prometheus` on the dev deployment):
 
 ```
-kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_LOG_PROVIDER=streamshub-lokki MCP_METRICS_PROVIDER=streamshub-prometheuss
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi --timeout=300s
-kubectl -n streamshub-mcp logs deploy/streamshub-mcp-strimzi | grep -E "No (log|metrics) provider"
+kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_LOG_PROVIDER=strimzi-lokki MCP_METRICS_PROVIDER=strimzi-prometheuss
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp --timeout=300s
+kubectl -n strimzi-mcp logs deploy/strimzi-mcp | grep -E "No (log|metrics) provider"
 ```
 
 ```
@@ -2446,14 +2446,14 @@ Parameters: { "clusterName": "mcp-cluster", "namespace": "strimzi-kafka" }
 ```
 
 **Expected:**
-- [ ] The server becomes Ready; its log has two ERROR lines at startup, before any tool call: `No log provider matches mcp.log.provider='streamshub-lokki'. Set it to one of the bundled providers: streamshub-kubernetes, streamshub-loki, streamshub-opensearch. Log tools fail until this is fixed.` and the metrics one naming `streamshub-pod-scraping, streamshub-prometheus`
+- [ ] The server becomes Ready; its log has two ERROR lines at startup, before any tool call: `No log provider matches mcp.log.provider='strimzi-lokki'. Set it to one of the bundled providers: strimzi-kubernetes, strimzi-loki, strimzi-opensearch. Log tools fail until this is fixed.` and the metrics one naming `strimzi-pod-scraping, strimzi-prometheus`
 - [ ] `get_kafka_cluster_logs` is a failed tool response with exactly the log message above (once, no pod names, no class names)
-- [ ] `get_kafka_metrics` is a failed tool response starting with `No metrics provider configured: no provider matches mcp.metrics.provider='streamshub-prometheuss'`
+- [ ] `get_kafka_metrics` is a failed tool response starting with `No metrics provider configured: no provider matches mcp.metrics.provider='strimzi-prometheuss'`
 - [ ] `list_kafka_clusters` still works
 
 ### T16.11 - Kubernetes log provider and a past endTime
 
-Setup: `kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_LOG_PROVIDER=streamshub-kubernetes` and wait for the rollout; restore `MCP_LOG_PROVIDER=streamshub-loki` afterwards.
+Setup: `kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_LOG_PROVIDER=strimzi-kubernetes` and wait for the rollout; restore `MCP_LOG_PROVIDER=strimzi-loki` afterwards.
 
 ```
 Tool: get_kafka_cluster_logs
@@ -2486,9 +2486,9 @@ than the reconnect backoff, which the dev environment does not set up. When it c
 the CNI must enforce NetworkPolicies, on OpenShift it does), enable watches with short timings and block egress:
 
 ```
-kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_RESOURCE_WATCHES_ENABLED=true \
+kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_RESOURCE_WATCHES_ENABLED=true \
   MCP_WATCH_RECONNECT_MAX_ATTEMPTS=2 MCP_WATCH_RECONNECT_MAX_DELAY_MS=2000 MCP_WATCH_RECONCILE_INTERVAL=1m
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi --timeout=300s
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp --timeout=300s
 # deny all egress of the server pod for about 2 minutes, then delete the policy
 ```
 
@@ -2517,17 +2517,17 @@ resources/templates/list
 kind only (the dev Prometheus there is `http://prometheus-operated.monitoring.svc:9090` without authentication, which ignores the header; on OpenShift the dev Prometheus URL is `https`, so no warning is expected there).
 
 ```
-kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_METRICS_PROMETHEUS_AUTH_MODE=sa-token
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi --timeout=300s
+kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_METRICS_PROMETHEUS_AUTH_MODE=sa-token
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp --timeout=300s
 Tool: get_kafka_metrics
 Parameters: { "clusterName": "mcp-cluster", "namespace": "strimzi-kafka", "category": "replication" }   (call it twice)
-kubectl -n streamshub-mcp logs deploy/streamshub-mcp-strimzi | grep "sends the server's ServiceAccount token"
+kubectl -n strimzi-mcp logs deploy/strimzi-mcp | grep "sends the server's ServiceAccount token"
 ```
 
 **Expected:**
 - [ ] Both calls succeed
 - [ ] The log has exactly one WARN: `Prometheus auth-mode=sa-token sends the server's ServiceAccount token over plain http to prometheus-operated.monitoring.svc:9090; use an https URL so the token is not readable on the network`
-- [ ] Restore: `kubectl -n streamshub-mcp set env deploy/streamshub-mcp-strimzi MCP_METRICS_PROMETHEUS_AUTH_MODE-` and wait for the rollout
+- [ ] Restore: `kubectl -n strimzi-mcp set env deploy/strimzi-mcp MCP_METRICS_PROMETHEUS_AUTH_MODE-` and wait for the rollout
 
 ---
 
@@ -2642,7 +2642,7 @@ sequentially and verify cross-tool consistency.
 
 **System test class:** `NamespaceScopedRbacST`
 
-**Setup:** MCP has RoleBinding access only to `strimzi-kafka` and `strimzi` namespaces. A second cluster exists in `strimzi-kafka-2` (inaccessible). `NamespaceScopedRbacST` binds the ClusterRole `streamshub-mcp-strimzi` with RoleBindings in `strimzi-kafka` and `strimzi` instead of the ClusterRoleBinding, with no monitoring binding and no sensitive Role (T18.14 adds it). To run it by hand, delete the ClusterRoleBinding `streamshub-mcp-strimzi`, create those two RoleBindings, and restore the ClusterRoleBinding afterwards.
+**Setup:** MCP has RoleBinding access only to `strimzi-kafka` and `strimzi` namespaces. A second cluster exists in `strimzi-kafka-2` (inaccessible). `NamespaceScopedRbacST` binds the ClusterRole `strimzi-mcp` with RoleBindings in `strimzi-kafka` and `strimzi` instead of the ClusterRoleBinding, with no monitoring binding and no sensitive Role (T18.14 adds it). To run it by hand, delete the ClusterRoleBinding `strimzi-mcp`, create those two RoleBindings, and restore the ClusterRoleBinding afterwards.
 
 This phase tests all three server-side error handling patterns under RBAC restriction:
 1. **Direct tools** — 403 propagated as a failed tool response

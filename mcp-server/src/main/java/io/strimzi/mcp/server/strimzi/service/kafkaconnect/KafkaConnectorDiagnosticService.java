@@ -1,0 +1,434 @@
+/*
+ * Copyright Strimzi authors.
+ * License: Apache License 2.0 (see the file LICENSE or http://apache.org/licenses/LICENSE-2.0.html).
+ */
+package io.strimzi.mcp.server.strimzi.service.kafkaconnect;
+
+import io.opentelemetry.instrumentation.annotations.WithSpan;
+import io.quarkiverse.mcp.server.Cancellation;
+import io.quarkiverse.mcp.server.Elicitation;
+import io.quarkiverse.mcp.server.McpException;
+import io.quarkiverse.mcp.server.Progress;
+import io.quarkiverse.mcp.server.Sampling;
+import io.strimzi.mcp.common.dto.LogCollectionParams;
+import io.strimzi.mcp.common.service.BaseDiagnosticService;
+import io.strimzi.mcp.common.service.DiagnosticHelper;
+import io.strimzi.mcp.common.util.InputUtils;
+import io.strimzi.mcp.common.util.McpErrors;
+import io.strimzi.mcp.common.util.NamespaceElicitationHelper;
+import io.strimzi.mcp.server.strimzi.config.StrimziConstants;
+import io.strimzi.mcp.server.strimzi.dto.kafkaconnect.KafkaConnectLogsResponse;
+import io.strimzi.mcp.server.strimzi.dto.kafkaconnect.KafkaConnectPodsResponse;
+import io.strimzi.mcp.server.strimzi.dto.kafkaconnect.KafkaConnectResponse;
+import io.strimzi.mcp.server.strimzi.dto.kafkaconnect.KafkaConnectorDiagnosticReport;
+import io.strimzi.mcp.server.strimzi.dto.kafkaconnect.KafkaConnectorResponse;
+import io.strimzi.mcp.server.strimzi.dto.operator.StrimziEventsResponse;
+import io.strimzi.mcp.server.strimzi.service.operator.StrimziEventsService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import org.jboss.logging.Logger;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+/**
+ * Orchestrates a multistep diagnostic workflow for KafkaConnectors.
+ *
+ * <p>Gathers data from the connector, its parent KafkaConnect cluster,
+ * Connect pods, logs, and events in a single operation. Optionally uses
+ * MCP Sampling for LLM triage and analysis.</p>
+ *
+ * <p>Individual step failures do not abort the workflow. Failed steps are
+ * recorded and the report includes all data that was successfully gathered.</p>
+ */
+@ApplicationScoped
+public class KafkaConnectorDiagnosticService extends BaseDiagnosticService {
+
+    private static final Logger LOG = Logger.getLogger(KafkaConnectorDiagnosticService.class);
+    private static final int PHASE1_STEPS = 2;
+    private static final int MAX_PHASE2_STEPS = 3;
+    private static final String STEP_CONNECTOR_STATUS = "connector_status";
+    private static final String STEP_CONNECT_CLUSTER = "connect_cluster";
+    private static final String STEP_CONNECT_PODS = "connect_pods";
+    private static final String STEP_CONNECT_LOGS = "connect_logs";
+    private static final String STEP_EVENTS = "events";
+
+    @Inject
+    KafkaConnectorService connectorService;
+
+    @Inject
+    KafkaConnectService connectService;
+
+    @Inject
+    StrimziEventsService eventsService;
+
+    @Override
+    protected Logger getLogger() {
+        return LOG;
+    }
+
+    KafkaConnectorDiagnosticService() {
+    }
+
+    /**
+     * Run a multistep diagnostic workflow for a KafkaConnector.
+     *
+     * <p>Phase 1 gathers connector status and parent Connect cluster status.
+     * Phase 2 uses Sampling (if supported) to decide which areas need deeper
+     * investigation, then gathers Connect pods, logs, and events. Phase 3
+     * uses Sampling to produce a root cause analysis.</p>
+     *
+     * @param namespace     optional namespace (elicited if ambiguous)
+     * @param connectorName the KafkaConnector name
+     * @param symptom       optional symptom description for context
+     * @param sinceMinutes  optional time window for logs and events
+     * @param sampling      MCP Sampling for LLM analysis (may be unsupported)
+     * @param elicitation   MCP Elicitation for user input (may be unsupported)
+     * @param progress      MCP progress tracking
+     * @param cancellation  MCP cancellation checking
+     * @return a consolidated diagnostic report
+     */
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public KafkaConnectorDiagnosticReport diagnose(final String namespace,
+                                                    final String connectorName,
+                                                    final String symptom,
+                                                    final Integer sinceMinutes,
+                                                    final Sampling sampling,
+                                                    final Elicitation elicitation,
+                                                    final Progress progress,
+                                                    final Cancellation cancellation) {
+        String ns = InputUtils.normalizeInput(namespace);
+        ns = DiagnosticHelper.effectiveNamespace(sampling, ns);
+        String name = InputUtils.normalizeInput(connectorName);
+
+        if (name == null) {
+            throw McpErrors.invalidParams("Connector name is required");
+        }
+
+        LOG.infof("Starting diagnostic for KafkaConnector=%s (namespace=%s, symptom=%s)",
+            name, ns != null ? ns : "auto", symptom);
+
+        // Register push-based cancellation callback for async operations
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        DiagnosticHelper.registerCancellationCallback(cancellation, cancelled);
+
+        List<String> completed = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
+        int stepIndex = 0;
+
+        // === Phase 1: Initial data gathering ===
+        int maxSteps = PHASE1_STEPS + MAX_PHASE2_STEPS;
+        KafkaConnectorResponse connector = gatherConnectorStatus(
+            ns, name, elicitation, completed);
+        DiagnosticHelper.sendProgress(progress, ++stepIndex, maxSteps,
+            "Checked KafkaConnector status: " + connector.readiness() + " (state: " + connector.state() + ")");
+        DiagnosticHelper.checkCancellation(cancellation);
+
+        String resolvedNs = connector.namespace();
+        String connectClusterName = connector.connectCluster();
+
+        KafkaConnectResponse connectCluster = gatherConnectCluster(
+            resolvedNs, connectClusterName, completed, failed);
+        DiagnosticHelper.sendProgress(progress, ++stepIndex, maxSteps,
+            connectCluster != null ? "Checked KafkaConnect cluster '" + connectClusterName + "' status: " + connectCluster.readiness() : "Failed to gather KafkaConnect cluster status");
+        DiagnosticHelper.checkCancellation(cancellation);
+
+        // === Phase 2: Deep investigation ===
+        InvestigationAreas areas = investigateAreas(
+            sampling, connector, connectCluster, symptom, cancelled);
+        DiagnosticHelper.checkAsyncCancellation(cancelled);
+
+        int totalSteps = PHASE1_STEPS + areas.enabledCount();
+
+        KafkaConnectPodsResponse connectPods = null;
+        if (areas.connectPods) {
+            connectPods = gatherConnectPods(
+                resolvedNs, connectClusterName, completed, failed);
+            DiagnosticHelper.sendProgress(progress, ++stepIndex, totalSteps,
+                connectPods != null ? "Checked KafkaConnect pod health" : "Failed to check pod health");
+            DiagnosticHelper.checkCancellation(cancellation);
+        }
+
+        KafkaConnectLogsResponse connectLogs = null;
+        if (areas.connectLogs) {
+            connectLogs = gatherConnectLogs(
+                resolvedNs, connectClusterName, connector.className(),
+                sinceMinutes, completed, failed);
+            DiagnosticHelper.sendProgress(progress, ++stepIndex, totalSteps,
+                connectLogs != null ? "Collected KafkaConnect logs" : "Failed to collect logs");
+            DiagnosticHelper.checkCancellation(cancellation);
+        }
+
+        StrimziEventsResponse events = null;
+        if (areas.events) {
+            events = gatherEvents(
+                resolvedNs, connectClusterName, sinceMinutes, completed, failed);
+            DiagnosticHelper.sendProgress(progress, ++stepIndex, totalSteps,
+                events != null ? String.format("Found %d KafkaConnect related events", events.totalEvents()) : "Failed to gather events");
+            DiagnosticHelper.checkCancellation(cancellation);
+        }
+
+        // === Phase 3: Final analysis ===
+        String analysis = produceAnalysis(sampling, connector, connectCluster,
+            connectPods, connectLogs, events, symptom, cancelled);
+        DiagnosticHelper.checkAsyncCancellation(cancelled);
+
+        return KafkaConnectorDiagnosticReport.of(connector, connectCluster, connectPods, connectLogs,
+            events, analysis, completed, failed.isEmpty() ? null : failed);
+    }
+
+    // ---- Phase 1: Initial data gathering ----
+
+    @WithSpan("diagnose.connector.status")
+    KafkaConnectorResponse gatherConnectorStatus(final String namespace,
+                                                  final String connectorName,
+                                                  final Elicitation elicitation,
+                                                  final List<String> completed) {
+        try {
+            KafkaConnectorResponse result = connectorService.getConnector(namespace, connectorName);
+            completed.add(STEP_CONNECTOR_STATUS);
+            return result;
+        } catch (McpException e) {
+            if (NamespaceElicitationHelper.isMultipleNamespacesError(e)
+                    && elicitation != null && elicitation.isFormModeSupported()) {
+                String resolved = NamespaceElicitationHelper.elicitNamespaceMrtr(
+                    e, elicitation, "diagnosed", "namespace");
+                return gatherConnectorStatus(resolved, connectorName, null, completed);
+            }
+            throw e;
+        }
+    }
+
+    @WithSpan("diagnose.connector.connect_cluster")
+    KafkaConnectResponse gatherConnectCluster(final String namespace,
+                                               final String connectClusterName,
+                                               final List<String> completed,
+                                               final List<String> failed) {
+        if (connectClusterName == null) {
+            failed.add(STEP_CONNECT_CLUSTER + ": no strimzi.io/cluster label on connector");
+            return null;
+        }
+        try {
+            KafkaConnectResponse result = connectService.getConnect(namespace, connectClusterName);
+            completed.add(STEP_CONNECT_CLUSTER);
+            return result;
+        } catch (Exception e) {
+            LOG.warnf("Failed to gather KafkaConnect cluster status: %s", e.getMessage());
+            failed.add(STEP_CONNECT_CLUSTER + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    // ---- Phase 2: Deep investigation ----
+
+    @WithSpan("diagnose.connector.connect_pods")
+    KafkaConnectPodsResponse gatherConnectPods(final String namespace,
+                                                final String connectClusterName,
+                                                final List<String> completed,
+                                                final List<String> failed) {
+        try {
+            KafkaConnectPodsResponse result = connectService.getConnectPods(namespace, connectClusterName);
+            completed.add(STEP_CONNECT_PODS);
+            return result;
+        } catch (Exception e) {
+            LOG.warnf("Failed to gather KafkaConnect pod health: %s", e.getMessage());
+            failed.add(STEP_CONNECT_PODS + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    @WithSpan("diagnose.connector.connect_logs")
+    KafkaConnectLogsResponse gatherConnectLogs(final String namespace,
+                                                final String connectClusterName,
+                                                final String connectorClassName,
+                                                final Integer sinceMinutes,
+                                                final List<String> completed,
+                                                final List<String> failed) {
+        try {
+            LogCollectionParams.Builder builder = LogCollectionParams.builder(defaultTailLines)
+                .filter("errors")
+                .sinceMinutes(sinceMinutes);
+
+            if (connectorClassName != null) {
+                String shortName = connectorClassName.contains(".")
+                    ? connectorClassName.substring(connectorClassName.lastIndexOf('.') + 1)
+                    : connectorClassName;
+                builder.keywords(List.of(shortName));
+            }
+
+            KafkaConnectLogsResponse result = connectService.getConnectLogs(
+                namespace, connectClusterName, builder.build());
+            completed.add(STEP_CONNECT_LOGS);
+            return result;
+        } catch (Exception e) {
+            LOG.warnf("Failed to gather KafkaConnect logs: %s", e.getMessage());
+            failed.add(STEP_CONNECT_LOGS + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    @WithSpan("diagnose.connector.events")
+    StrimziEventsResponse gatherEvents(final String namespace,
+                                        final String connectClusterName,
+                                        final Integer sinceMinutes,
+                                        final List<String> completed,
+                                        final List<String> failed) {
+        try {
+            StrimziEventsResponse result = eventsService.getEvents(
+                namespace, connectClusterName, StrimziConstants.KindValues.KAFKA_CONNECT, sinceMinutes);
+            completed.add(STEP_EVENTS);
+            return result;
+        } catch (Exception e) {
+            LOG.warnf("Failed to gather KafkaConnect related events: %s", e.getMessage());
+            failed.add(STEP_EVENTS + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    // ---- Sampling: triage and analysis ----
+
+    @WithSpan("diagnose.connector.investigation")
+    InvestigationAreas investigateAreas(final Sampling sampling,
+                                                 final KafkaConnectorResponse connector,
+                                                 final KafkaConnectResponse connectCluster,
+                                                 final String symptom,
+                                                 final AtomicBoolean cancelled) {
+        Map<String, Object> parsed = performTriage(sampling, TRIAGE_SYSTEM_PROMPT,
+            buildPhase1Summary(connector, connectCluster, symptom), cancelled);
+        return parsed != null ? parseInvestigationAreas(parsed) : InvestigationAreas.all();
+    }
+
+    @WithSpan("diagnose.connector.analysis")
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    String produceAnalysis(final Sampling sampling,
+                           final KafkaConnectorResponse connector,
+                           final KafkaConnectResponse connectCluster,
+                           final KafkaConnectPodsResponse connectPods,
+                           final KafkaConnectLogsResponse connectLogs,
+                           final StrimziEventsResponse events,
+                           final String symptom,
+                           final AtomicBoolean cancelled) {
+        return performAnalysisMrtr(sampling, ANALYSIS_SYSTEM_PROMPT,
+            buildFullSummary(connector, connectCluster, connectPods, connectLogs, events, symptom),
+            "analysis", connector.namespace(), cancelled);
+    }
+
+    // ---- Helpers ----
+
+    private Map<String, Object> buildPhase1Summary(final KafkaConnectorResponse connector,
+                                                    final KafkaConnectResponse connectCluster,
+                                                    final String symptom) {
+        Map<String, Object> summary = new LinkedHashMap<>();
+        if (symptom != null) {
+            summary.put("symptom", symptom);
+        }
+        summary.put("connector_state", connector.state());
+        summary.put("connector_readiness", connector.readiness());
+        summary.put("connector_class", connector.className());
+        if (connectCluster != null) {
+            summary.put("connect_cluster_readiness", connectCluster.readiness());
+            if (connectCluster.replicas() != null) {
+                summary.put("connect_expected_replicas", connectCluster.replicas().expected());
+                summary.put("connect_ready_replicas", connectCluster.replicas().ready());
+            }
+        }
+        return summary;
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private Map<String, Object> buildFullSummary(final KafkaConnectorResponse connector,
+                                                  final KafkaConnectResponse connectCluster,
+                                                  final KafkaConnectPodsResponse connectPods,
+                                                  final KafkaConnectLogsResponse connectLogs,
+                                                  final StrimziEventsResponse events,
+                                                  final String symptom) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        if (symptom != null) {
+            data.put("symptom", symptom);
+        }
+        DiagnosticHelper.putIfNotNull(data, STEP_CONNECTOR_STATUS, connector);
+        DiagnosticHelper.putIfNotNull(data, STEP_CONNECT_CLUSTER, connectCluster);
+        DiagnosticHelper.putIfNotNull(data, STEP_CONNECT_PODS, connectPods);
+        DiagnosticHelper.putIfNotNull(data, STEP_CONNECT_LOGS, connectLogs);
+        DiagnosticHelper.putIfNotNull(data, STEP_EVENTS, events);
+        return data;
+    }
+
+    private InvestigationAreas parseInvestigationAreas(final Map<String, Object> parsed) {
+        return new InvestigationAreas(
+            Boolean.TRUE.equals(parsed.get(STEP_CONNECT_PODS)),
+            Boolean.TRUE.equals(parsed.get(STEP_CONNECT_LOGS)),
+            Boolean.TRUE.equals(parsed.get(STEP_EVENTS))
+        );
+    }
+
+    /**
+     * Flags indicating which investigation areas the LLM recommended.
+     *
+     * @param connectPods whether to gather Connect pod health
+     * @param connectLogs whether to gather Connect logs
+     * @param events      whether to gather Kubernetes events
+     */
+    record InvestigationAreas(boolean connectPods, boolean connectLogs, boolean events) {
+
+        /**
+         * Returns areas with all flags set to true (fallback when Sampling is unavailable).
+         *
+         * @return investigation areas with all flags enabled
+         */
+        static InvestigationAreas all() {
+            return new InvestigationAreas(true, true, true);
+        }
+
+        /**
+         * Count how many investigation areas are enabled.
+         *
+         * @return the number of enabled investigation areas
+         */
+        private int enabledCount() {
+            int c = 0;
+            if (connectPods) c++;
+            if (connectLogs) c++;
+            if (events) c++;
+            return c;
+        }
+    }
+
+    // ---- Sampling system prompts ----
+
+    static final String TRIAGE_SYSTEM_PROMPT = """
+        You are a Kafka Connect diagnostics assistant. \
+        Analyze the initial connector and Connect cluster findings and decide which areas \
+        need deeper investigation. \
+        Return ONLY a JSON object with these boolean fields: \
+        connect_pods, connect_logs, events. \
+        Set true only for areas likely to reveal the root cause. \
+        For example, if the connector is RUNNING and the Connect cluster is Ready, set all to false. \
+        If the connector is FAILED, set connect_logs and events to true. \
+        If the Connect cluster is NotReady, set connect_pods and connect_logs to true.\
+        """;
+
+    static final String ANALYSIS_SYSTEM_PROMPT = """
+        You are diagnosing a KafkaConnector issue. Analyze all the gathered diagnostic data \
+        and produce a concise root cause analysis.
+
+        Distinguish between:
+        1. Connector configuration errors (HIGH): wrong class, missing required config, invalid topics
+        2. Connect platform issues (CRITICAL): OOM, pod crashes, insufficient resources, network
+        3. Task failures (HIGH): serialization errors, schema issues, target system unavailable
+        4. Rebalancing issues (MEDIUM): frequent task reassignment, uneven distribution
+        5. Authentication/authorization (HIGH): missing credentials, expired certificates
+
+        Structure your response as:
+        - Root cause (single most likely cause)
+        - Severity (CRITICAL/HIGH/MEDIUM/LOW)
+        - Impact (what is affected)
+        - Evidence (specific findings that support the diagnosis)
+        - Recommendations (prioritized, actionable steps)
+
+        Remember: the connector status from the REST API (connector_status field) contains the \
+        actual runtime state and any error messages from tasks. Check task states carefully.\
+        """;
+}

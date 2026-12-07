@@ -33,7 +33,7 @@ Try: "Show logs from the last hour"
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set resources deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set resources deployment/strimzi-mcp \
   --limits=cpu=1000m,memory=1Gi \
   --requests=cpu=500m,memory=512Mi
 ----
@@ -47,10 +47,10 @@ kubectl -n streamshub-mcp set resources deployment/streamshub-mcp-strimzi \
 [source,bash]
 ----
 # Check memory usage
-kubectl -n streamshub-mcp top pod
+kubectl -n strimzi-mcp top pod
 
 # Check for memory limits
-kubectl -n streamshub-mcp get pod <pod-name> -o yaml | grep -A 5 resources
+kubectl -n strimzi-mcp get pod <pod-name> -o yaml | grep -A 5 resources
 ----
 
 *Solutions:*
@@ -65,6 +65,6 @@ kubectl -n streamshub-mcp get pod <pod-name> -o yaml | grep -A 5 resources
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set resources deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set resources deployment/strimzi-mcp \
   --limits=memory=2Gi
 ----

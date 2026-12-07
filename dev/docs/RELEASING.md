@@ -112,7 +112,7 @@ What it does:
 1. Validates the branch matches `release-X.Y`
 2. Reads the version from `pom.xml` and validates it is not a SNAPSHOT
 3. Checks the git tag `v<version>` does not already exist
-4. Builds and pushes the container image to `quay.io/streamshub/strimzi-mcp:<version>`
+4. Builds and pushes the container image to `quay.io/strimzi/mcp:<version>`
 5. Creates and pushes git tag `v<version>`
 6. Creates a GitHub Release with auto-generated notes
    - **Pre-release** if version contains `-` (e.g., `0.1.0-RC1`)

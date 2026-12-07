@@ -1,5 +1,5 @@
 ---
-description: Code review checklist for StreamsHub MCP pull requests
+description: Code review checklist for MCP pull requests
 globs:
 alwaysApply: false
 ---

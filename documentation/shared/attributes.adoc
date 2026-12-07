@@ -1,7 +1,7 @@
-// Shared attributes for StreamsHub MCP documentation.
+// Shared attributes for the MCP documentation.
 // Counts are derived from the source tree; update them when tools/prompts/resources change.
 
-:ProductName: StreamsHub MCP
+:ProductName: MCP
 :StrimziMcp: MCP Server for Strimzi
 :ToolCount: 67
 :PromptCount: 15
@@ -14,5 +14,5 @@
 :KafkaVersion: 4.2.0
 :StrimziApiVersion: 1.3.1
 // Example release tag for doc examples only.
-:ReleaseExample: v0.2.1
-:GitHubRepo: https://github.com/streamshub/streamshub-mcp
+:ReleaseExample: v0.4.0
+:GitHubRepo: https://github.com/strimzi/mcp

@@ -14,14 +14,14 @@
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp exec <mcp-pod> -- env | grep PROMETHEUS
+kubectl -n strimzi-mcp exec <mcp-pod> -- env | grep PROMETHEUS
 ----
 
 *2. Test Prometheus connectivity*
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp exec <mcp-pod> -- \
+kubectl -n strimzi-mcp exec <mcp-pod> -- \
   curl http://prometheus.monitoring:9090/-/ready
 ----
 

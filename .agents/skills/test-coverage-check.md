@@ -22,10 +22,10 @@ Map source classes to their expected test counterparts:
 | `config/*Constants.java` | Not required unless computed values |
 
 Source locations:
-- **strimzi-mcp**: `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/`
-- **common**: `common/src/main/java/io/streamshub/mcp/common/`
-- **metrics-prometheus**: `metrics-prometheus/src/main/java/io/streamshub/mcp/metrics/prometheus/`
-- **loki-log-provider**: `loki-log-provider/src/main/java/io/streamshub/mcp/loki/`
+- **mcp-server**: `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/`
+- **common**: `common/src/main/java/io/strimzi/mcp/common/`
+- **metrics-prometheus-provider**: `metrics-prometheus-provider/src/main/java/io/strimzi/mcp/metrics/prometheus/`
+- **loki-log-provider**: `loki-log-provider/src/main/java/io/strimzi/mcp/loki/`
 
 Test locations mirror the source structure under `src/test/java/`.
 
@@ -33,7 +33,7 @@ Test locations mirror the source structure under `src/test/java/`.
 
 ## Step 2 — Check McpDiscoveryTest Registration
 
-Every MCP tool must be registered in `strimzi-mcp/src/test/java/.../tool/McpDiscoveryTest.java`:
+Every MCP tool must be registered in `mcp-server/src/test/java/.../tool/McpDiscoveryTest.java`:
 
 1. **`testToolDiscovery()`** — tool name in the expected set
 2. **`testToolMetadata()`** — tool name with expected `type` and `resource` metadata values

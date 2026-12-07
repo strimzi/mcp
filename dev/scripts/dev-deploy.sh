@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR/../.."
 
 MODULE="strimzi-mcp"
-BASE_IMAGE="quay.io/streamshub/$MODULE:latest"
+BASE_IMAGE="quay.io/strimzi/mcp:latest"
 OCP=false
 LOKI=false
 ELASTICSEARCH=false
@@ -24,7 +24,7 @@ usage() {
     echo "Deploy the MCP server to the current Kubernetes context using the dev overlay."
     echo ""
     echo "Arguments:"
-    echo "  <image>      Container image to deploy (e.g. quay.io/streamshub/strimzi-mcp:0.1.0-SNAPSHOT)"
+    echo "  <image>      Container image to deploy (e.g. quay.io/strimzi/mcp:0.1.0-SNAPSHOT)"
     echo ""
     echo "Options:"
     echo "  --kind       Load image into Kind cluster before deploying (works with Docker and Podman;"
@@ -47,13 +47,13 @@ usage() {
     echo "                  strimzi-kafka strimzi-kafka-mirror strimzi-drain-cleaner)"
     echo ""
     echo "Examples:"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:latest"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:test --kind"
-    echo "  $0 my-registry.io/strimzi-mcp:dev --minikube"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:latest --ocp"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:latest --ocp --loki --prometheus"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:latest --kind --elasticsearch"
-    echo "  $0 quay.io/streamshub/strimzi-mcp:latest --ocp --loki --prometheus --sensitive"
+    echo "  $0 quay.io/strimzi/mcp:latest"
+    echo "  $0 quay.io/strimzi/mcp:test --kind"
+    echo "  $0 my-registry.io/mcp:dev --minikube"
+    echo "  $0 quay.io/strimzi/mcp:latest --ocp"
+    echo "  $0 quay.io/strimzi/mcp:latest --ocp --loki --prometheus"
+    echo "  $0 quay.io/strimzi/mcp:latest --kind --elasticsearch"
+    echo "  $0 quay.io/strimzi/mcp:latest --ocp --loki --prometheus --sensitive"
     echo ""
     echo "Override defaults with environment variables:"
     echo "  SENSITIVE_NAMESPACES=\"my-kafka my-other-kafka\" \\"
@@ -77,12 +77,12 @@ usage() {
     echo "  Run dev/scripts/setup-elasticsearch.sh first to deploy ECK and create API keys."
     echo ""
     echo "Build the image first with Maven:"
-    echo "  ./mvnw package -pl strimzi-mcp -am -DskipTests \\"
+    echo "  ./mvnw package -pl mcp-server -am -DskipTests \\"
     echo "    -Dquarkus.container-image.build=true \\"
     echo "    -Dquarkus.container-image.tag=<tag>"
     echo ""
     echo "To build and push to a custom registry:"
-    echo "  ./mvnw package -pl strimzi-mcp -am -DskipTests \\"
+    echo "  ./mvnw package -pl mcp-server -am -DskipTests \\"
     echo "    -Dquarkus.container-image.build=true \\"
     echo "    -Dquarkus.container-image.push=true \\"
     echo "    -Dquarkus.container-image.registry=quay.io \\"
@@ -187,9 +187,9 @@ if [ -n "$LOADER" ]; then
     # local cluster exists only on the node and cannot be pulled, so use the loaded copy.
     MANIFESTS="${MANIFESTS//imagePullPolicy: Always/imagePullPolicy: IfNotPresent}"
 fi
-DEPLOY_NS="streamshub-mcp"
-DEPLOY_TARGET="deployment/streamshub-mcp-strimzi"
-SA_NAME="streamshub-mcp-strimzi"
+DEPLOY_NS="strimzi-mcp"
+DEPLOY_TARGET="deployment/strimzi-mcp"
+SA_NAME="strimzi-mcp"
 
 echo "$MANIFESTS" | kubectl apply -f -
 if [ -n "$LOADER" ]; then
@@ -212,7 +212,7 @@ if [ "$LOKI" = true ]; then
         kubectl apply -f "$OPTIONAL_DIR/clusterrolebinding-loki-application-view.yaml"
         echo "==> Configuring Loki log provider (OpenShift Logging LokiStack, ViaQ labels)"
         kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-streamshub-loki}" \
+            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-strimzi-loki}" \
             MCP_LOG_LOKI_AUTH_MODE="${MCP_LOG_LOKI_AUTH_MODE:-sa-token}" \
             QUARKUS_REST_CLIENT_LOKI_URL="${QUARKUS_REST_CLIENT_LOKI_URL:-https://logging-loki-gateway-http.openshift-logging.svc:8080/api/logs/v1/application}" \
             MCP_LOG_LOKI_LABEL_NAMESPACE="${MCP_LOG_LOKI_LABEL_NAMESPACE:-kubernetes_namespace_name}" \
@@ -223,7 +223,7 @@ if [ "$LOKI" = true ]; then
     else
         echo "==> Configuring Loki log provider (standalone Loki from setup-loki-kind.sh)"
         kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-streamshub-loki}" \
+            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-strimzi-loki}" \
             MCP_LOG_LOKI_AUTH_MODE="${MCP_LOG_LOKI_AUTH_MODE:-none}" \
             QUARKUS_REST_CLIENT_LOKI_URL="${QUARKUS_REST_CLIENT_LOKI_URL:-http://loki.logging.svc.cluster.local:3100}"
     fi
@@ -252,14 +252,14 @@ if [ "$ELASTICSEARCH" = true ]; then
             echo "Warning: elasticsearch-mcp-read-token secret not found. Run dev/scripts/setup-elasticsearch.sh first."
             echo "Falling back to basic auth mode (requires QUARKUS_REST_CLIENT_OPENSEARCH_USERNAME and PASSWORD env vars)."
             kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-                MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-streamshub-opensearch}" \
+                MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-strimzi-opensearch}" \
                 MCP_LOG_OPENSEARCH_AUTH_MODE="${MCP_LOG_OPENSEARCH_AUTH_MODE:-basic}" \
                 QUARKUS_REST_CLIENT_OPENSEARCH_URL="${QUARKUS_REST_CLIENT_OPENSEARCH_URL:-https://elasticsearch-es-http.elasticsearch-logging.svc:9200}" \
                 MCP_LOG_OPENSEARCH_INDEX_PATTERN="${MCP_LOG_OPENSEARCH_INDEX_PATTERN:-kubernetes}" \
                 QUARKUS_TLS_TRUST_ALL="${QUARKUS_TLS_TRUST_ALL:-true}"
         else
             kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-                MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-streamshub-opensearch}" \
+                MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-strimzi-opensearch}" \
                 MCP_LOG_OPENSEARCH_AUTH_MODE="${MCP_LOG_OPENSEARCH_AUTH_MODE:-bearer-token}" \
                 MCP_LOG_OPENSEARCH_BEARER_TOKEN="$ES_TOKEN" \
                 QUARKUS_REST_CLIENT_OPENSEARCH_URL="${QUARKUS_REST_CLIENT_OPENSEARCH_URL:-https://elasticsearch-es-http.elasticsearch-logging.svc:9200}" \
@@ -269,7 +269,7 @@ if [ "$ELASTICSEARCH" = true ]; then
     else
         # Kind: no auth, Fluent Bit creates date-suffixed indices
         kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-streamshub-opensearch}" \
+            MCP_LOG_PROVIDER="${MCP_LOG_PROVIDER:-strimzi-opensearch}" \
             MCP_LOG_OPENSEARCH_AUTH_MODE="${MCP_LOG_OPENSEARCH_AUTH_MODE:-none}" \
             QUARKUS_REST_CLIENT_OPENSEARCH_URL="${QUARKUS_REST_CLIENT_OPENSEARCH_URL:-http://elasticsearch.elasticsearch.svc.cluster.local:9200}" \
             MCP_LOG_OPENSEARCH_INDEX_PATTERN="${MCP_LOG_OPENSEARCH_INDEX_PATTERN:-kubernetes-*}"
@@ -280,13 +280,13 @@ if [ "$PROMETHEUS" = true ]; then
     if [ "$OCP" = true ]; then
         echo "==> Configuring Prometheus metrics provider (OpenShift Thanos Querier)"
         kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-            MCP_METRICS_PROVIDER="${MCP_METRICS_PROVIDER:-streamshub-prometheus}" \
+            MCP_METRICS_PROVIDER="${MCP_METRICS_PROVIDER:-strimzi-prometheus}" \
             MCP_METRICS_PROMETHEUS_AUTH_MODE="${MCP_METRICS_PROMETHEUS_AUTH_MODE:-sa-token}" \
             QUARKUS_REST_CLIENT_PROMETHEUS_URL="${QUARKUS_REST_CLIENT_PROMETHEUS_URL:-https://thanos-querier.openshift-monitoring.svc:9091}"
     else
         echo "==> Configuring Prometheus metrics provider (standalone Prometheus from setup-prometheus.sh)"
         kubectl -n "$DEPLOY_NS" set env "$DEPLOY_TARGET" \
-            MCP_METRICS_PROVIDER="${MCP_METRICS_PROVIDER:-streamshub-prometheus}" \
+            MCP_METRICS_PROVIDER="${MCP_METRICS_PROVIDER:-strimzi-prometheus}" \
             MCP_METRICS_PROMETHEUS_AUTH_MODE="${MCP_METRICS_PROMETHEUS_AUTH_MODE:-none}" \
             QUARKUS_REST_CLIENT_PROMETHEUS_URL="${QUARKUS_REST_CLIENT_PROMETHEUS_URL:-http://prometheus-operated.monitoring.svc:9090}"
     fi

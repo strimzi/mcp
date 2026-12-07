@@ -92,7 +92,7 @@ curl -X POST http://localhost:8080/mcp \
 
 *If connection refused:*
 
-* Check server is running: `curl http://localhost:9000/q/health` (management port) when running locally, or `kubectl -n streamshub-mcp get pods` on Kubernetes, where port 9000 is not exposed through the Service
+* Check server is running: `curl http://localhost:9000/q/health` (management port) when running locally, or `kubectl -n strimzi-mcp get pods` on Kubernetes, where port 9000 is not exposed through the Service
 * Verify port forwarding (if using Kubernetes)
 * Check firewall rules
 
@@ -144,7 +144,7 @@ Solution:
 kubectl auth can-i list kafkas --all-namespaces
 
 # For in-Kubernetes-cluster deployment, check ServiceAccount permissions
-kubectl describe clusterrole streamshub-mcp-strimzi
+kubectl describe clusterrole strimzi-mcp
 ----
 
 *3. "Namespace not found"*

@@ -7,7 +7,7 @@ No live Kubernetes cluster is required.
 
 ```bash
 ./mvnw test                                        # Run all unit tests
-./mvnw test -pl strimzi-mcp                        # Run tests for a specific module
+./mvnw test -pl mcp-server                         # Run tests for a specific module
 ./mvnw test -Dtest=KafkaServiceTest                # Run a single test class
 ./mvnw test -Dtest=KafkaServiceTest#listClusters   # Run a single test method
 ```
@@ -31,7 +31,7 @@ Code coverage is collected using JaCoCo and is gated behind a Maven profile to k
 
 ```bash
 ./mvnw verify -Pcoverage                  # Run tests with coverage
-./mvnw verify -Pcoverage -pl strimzi-mcp  # Coverage for a single module
+./mvnw verify -Pcoverage -pl mcp-server   # Coverage for a single module
 ```
 
 Reports are generated at `<module>/target/site/jacoco/index.html`.
@@ -52,7 +52,7 @@ Enable them with the `systemtest` Maven profile:
 ./mvnw verify -Psystemtest
 
 # Using custom MCP image
-MCP_IMAGE=quay.io/myorg/strimzi-mcp:dev ./mvnw verify -Psystemtest
+MCP_IMAGE=quay.io/myorg/mcp:dev ./mvnw verify -Psystemtest
 
 # Use existing Strimzi installation on the cluster
 SKIP_STRIMZI_INSTALL=true ./mvnw verify -Psystemtest
@@ -62,7 +62,7 @@ SKIP_STRIMZI_INSTALL=true ./mvnw verify -Psystemtest
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `MCP_IMAGE` | MCP server container image | `quay.io/streamshub/strimzi-mcp:latest` |
+| `MCP_IMAGE` | MCP server container image | `quay.io/strimzi/mcp:latest` |
 | `MCP_URL` | Direct MCP URL (skips connectivity setup). Not all system tests support this option. | `null` |
 | `MCP_CONNECTIVITY` | Connectivity strategy: `NODEPORT`, `INGRESS`, or `ROUTE` | Auto-detected |
 | `MCP_INGRESS_PORT` | Localhost port for Ingress access | `9090` |

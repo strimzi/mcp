@@ -1,4 +1,4 @@
-Add a new composite diagnostic tool to the StreamsHub MCP project following the 3-phase workflow pattern.
+Add a new composite diagnostic tool to the MCP Server for Strimzi following the 3-phase workflow pattern.
 
 $ARGUMENTS
 
@@ -6,7 +6,7 @@ $ARGUMENTS
 
 ## Step 1 — Create the Report DTO
 
-Create the report record in the appropriate domain sub-package under `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/dto/`
+Create the report record in the appropriate domain sub-package under `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/dto/`
 (e.g., `dto/kafka/`, `dto/kafkaconnect/`, `dto/kafkatopic/`, `dto/operator/`).
 
 Follow the naming pattern `*DiagnosticReport` — use the resource domain as prefix
@@ -57,7 +57,7 @@ Reference existing report DTOs for structure:
 
 ## Step 2 — Create the Diagnostic Service
 
-Create in the appropriate domain sub-package under `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/service/`
+Create in the appropriate domain sub-package under `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/service/`
 (e.g., `service/kafka/`, `service/kafkaconnect/`, `service/kafkatopic/`, `service/operator/`) extending `BaseDiagnosticService`:
 
 ```java
@@ -165,7 +165,7 @@ Follow the pattern `diagnose.{domain}.{step}`:
 
 ## Step 4 — Wire Up in DiagnosticTools
 
-Add the tool method to `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/tool/diagnostic/DiagnosticTools.java`:
+Add the tool method to `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/tool/diagnostic/DiagnosticTools.java`:
 
 ```java
 @RunOnVirtualThread
@@ -207,7 +207,7 @@ Note: the `DiagnosticTools` class has `@MeasuredTool` at class level, and every 
 
 ## Step 5 — Register in McpDiscoveryTest
 
-Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.java`:
+Edit `mcp-server/src/test/java/io/strimzi/mcp/server/strimzi/tool/McpDiscoveryTest.java`:
 
 1. Add `"diagnose_xxx"` to the `expectedTools` list in `testToolDiscovery()`
 
@@ -225,7 +225,7 @@ Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.
    ```
 
 4. Bump `EXPECTED_TOOL_METHOD_COUNT` in
-   `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/ToolGuardrailsEnforcementTest.java`.
+   `mcp-server/src/test/java/io/strimzi/mcp/server/strimzi/tool/ToolGuardrailsEnforcementTest.java`.
    It asserts an exact `@Tool` method count and that every method carries the required guardrail
    palette (`@ToolGuardrails`) plus class-level `@MeasuredTool` — the new diagnostic tool fails the
    build until the count is updated and the palette is present.
@@ -234,7 +234,7 @@ Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.
 
 ## Step 6 — Write Tests
 
-Create `strimzi-mcp/src/test/java/.../service/XxxDiagnosticServiceTest.java`:
+Create `mcp-server/src/test/java/.../service/XxxDiagnosticServiceTest.java`:
 
 - Test full workflow with Sampling supported (all 3 phases)
 - Test graceful degradation without Sampling (raw data returned)

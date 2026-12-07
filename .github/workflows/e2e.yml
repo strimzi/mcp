@@ -7,11 +7,11 @@ on:
   pull_request:
     paths:
       - 'common/**'
-      - 'strimzi-mcp/**'
+      - 'mcp-server/**'
       - 'systemtest/**'
       - 'loki-log-provider/**'
       - 'opensearch-log-provider/**'
-      - 'metrics-prometheus/**'
+      - 'metrics-prometheus-provider/**'
       - 'dev/**'
       - '!**/*.md'
   workflow_dispatch:
@@ -59,11 +59,11 @@ jobs:
 
     - name: Build MCP image and load into kind
       run: |
-        ./mvnw package -pl common,metrics-prometheus,loki-log-provider,opensearch-log-provider,strimzi-mcp \
+        ./mvnw package -pl common,metrics-prometheus-provider,loki-log-provider,opensearch-log-provider,mcp-server \
           -DskipTests \
           -Dquarkus.container-image.build=true \
           -Dquarkus.container-image.tag=test
-        kind load docker-image quay.io/streamshub/strimzi-mcp:test --name kind-cluster
+        kind load docker-image quay.io/strimzi/mcp:test --name kind-cluster
 
     - name: Build Connect image and load into kind
       run: |
@@ -76,7 +76,7 @@ jobs:
 
     - name: Run system tests
       env:
-        MCP_IMAGE: quay.io/streamshub/strimzi-mcp:test
+        MCP_IMAGE: quay.io/strimzi/mcp:test
         CONNECT_IMAGE: quay.io/streamshub/mcp-connect-test:test
         MCP_CONNECTIVITY: NODEPORT
       run: |

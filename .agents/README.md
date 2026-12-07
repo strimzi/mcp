@@ -1,6 +1,6 @@
 # Shared Coding Agent Skills
 
-This directory contains reusable skill files for coding agents working on the StreamsHub MCP project.
+This directory contains reusable skill files for coding agents working on this project.
 The skills are agent-agnostic markdown files. Each agent references them via symlinks or thin pointers.
 
 ## Skills

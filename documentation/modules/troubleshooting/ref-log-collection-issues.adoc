@@ -47,10 +47,10 @@ Pass `sinceMinutes` to search further back.
 [source,bash]
 ----
 # Check Loki configuration
-kubectl -n streamshub-mcp exec <mcp-pod> -- env | grep LOKI
+kubectl -n strimzi-mcp exec <mcp-pod> -- env | grep LOKI
 
 # Test Loki connectivity
-kubectl -n streamshub-mcp exec <mcp-pod> -- \
+kubectl -n strimzi-mcp exec <mcp-pod> -- \
   curl http://loki.monitoring:3100/ready
 ----
 
@@ -61,7 +61,7 @@ kubectl -n streamshub-mcp exec <mcp-pod> -- \
 [source,bash]
 ----
 # Set environment variable
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_LOKI_URL=http://loki.monitoring:3100
 ----
 
@@ -73,7 +73,7 @@ kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
 kubectl -n monitoring get svc loki
 
 # Check network policy
-kubectl -n streamshub-mcp get networkpolicy
+kubectl -n strimzi-mcp get networkpolicy
 ----
 
 *3. Authentication required*
@@ -81,10 +81,10 @@ kubectl -n streamshub-mcp get networkpolicy
 [source,bash]
 ----
 # Set auth token
-kubectl -n streamshub-mcp create secret generic loki-auth \
+kubectl -n strimzi-mcp create secret generic loki-auth \
   --from-literal=token=your-token
 
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_LOKI_AUTH_MODE=sa-token
 ----
 
@@ -110,7 +110,7 @@ OpenShift Logging (ViaQ data model) uses `kubernetes_container_name`, so the def
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_LOKI_LABEL_CONTAINER=kubernetes_container_name
 ----
 
@@ -133,7 +133,7 @@ The Loki provider returns and filters the whole record unless `mcp.log.loki.unwr
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_LOKI_UNWRAP_JSON=true
 ----
 
@@ -159,7 +159,7 @@ It also happens when a call asks for a longer window with `sinceMinutes` or `sta
 +
 [source,bash]
 ----
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_LOKI_MAX_LOOKBACK=168h
 ----
 * Ask for a shorter window, or raise `max_query_length` in the Loki limits configuration.
@@ -196,7 +196,7 @@ Pipelines with custom field names, such as `k8s_container`, or without a `.keywo
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_OPENSEARCH_FIELD_CONTAINER=k8s_container
 ----
 

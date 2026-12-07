@@ -54,7 +54,7 @@ To enable Loki:
 [source,bash]
 ----
 QUARKUS_REST_CLIENT_LOKI_URL=http://loki.monitoring:3100
-MCP_LOG_PROVIDER=streamshub-loki
+MCP_LOG_PROVIDER=strimzi-loki
 ----
 
 Alternatively, resolve the Loki service URL dynamically and set it on the running deployment:
@@ -65,9 +65,9 @@ Alternatively, resolve the Loki service URL dynamically and set it on the runnin
 LOKI_URL=$(kubectl -n loki get svc loki -o jsonpath='{.spec.clusterIP}')
 
 # Configure MCP server
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_LOKI_URL=http://${LOKI_URL}:3100 \
-  MCP_LOG_PROVIDER=streamshub-loki
+  MCP_LOG_PROVIDER=strimzi-loki
 ----
 
 [id='loki-authentication-{context}']
@@ -103,12 +103,12 @@ You can also store credentials in a Secret and reference them on the deployment:
 [source,bash]
 ----
 # Create Secret with token
-kubectl -n streamshub-mcp create secret generic loki-auth \
+kubectl -n strimzi-mcp create secret generic loki-auth \
   --from-literal=username=your-username \
   --from-literal=password=your-password
 
 # Update Deployment to use Secret
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_LOKI_AUTH_MODE=basic \
   --from=secret/loki-auth
 ----
@@ -225,7 +225,7 @@ The `dev-deploy.sh --ocp --loki` script creates this ClusterRole automatically i
 [source,bash]
 ----
 # Check MCP server logs
-kubectl -n streamshub-mcp logs -l app=streamshub-mcp-strimzi
+kubectl -n strimzi-mcp logs -l app.kubernetes.io/name=strimzi-mcp
 
 # Test log collection through your AI assistant
 # Ask: "Collect logs from mcp-cluster"

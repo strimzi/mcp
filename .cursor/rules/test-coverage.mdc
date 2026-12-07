@@ -1,5 +1,5 @@
 ---
-description: Test coverage analysis for StreamsHub MCP
+description: Test coverage analysis for the MCP project
 globs:
 alwaysApply: false
 ---

@@ -14,7 +14,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: strimzi-mcp-config
-  namespace: streamshub-mcp
+  namespace: strimzi-mcp
 data:
   MCP_LOG_TAIL_LINES: "500"
   QUARKUS_REST_CLIENT_LOKI_URL: "http://loki.monitoring:3100"
@@ -40,7 +40,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: strimzi-mcp-secrets
-  namespace: streamshub-mcp
+  namespace: strimzi-mcp
 type: Opaque
 stringData:
   QUARKUS_REST_CLIENT_LOKI_USERNAME: "your-username"
@@ -65,14 +65,14 @@ Reference ConfigMap and Secret in the Deployment:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: streamshub-mcp-strimzi
-  namespace: streamshub-mcp
+  name: strimzi-mcp
+  namespace: strimzi-mcp
 spec:
   template:
     spec:
       containers:
       - name: strimzi-mcp
-        image: quay.io/streamshub/strimzi-mcp:latest
+        image: quay.io/strimzi/mcp:latest
         # Load all ConfigMap values as environment variables
         envFrom:
         - configMapRef:
@@ -95,14 +95,14 @@ Update environment variables without editing manifests:
 [source,bash]
 ----
 # Set Loki URL
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_LOKI_URL=http://loki.monitoring:3100
 
 # Set Prometheus URL
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_PROMETHEUS_URL=http://prometheus.monitoring:9090
 
 # Set log tail lines
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_TAIL_LINES=500
 ----

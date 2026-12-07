@@ -8,7 +8,7 @@ on:
 
 env:
   REGISTRY: quay.io
-  IMAGE_GROUP: streamshub
+  IMAGE_GROUP: strimzi
 
 jobs:
   container-image:
@@ -38,34 +38,36 @@ jobs:
         ./mvnw package -DskipTests \
           -Dquarkus.container-image.build=true
 
-    - name: Login to container registry
-      if: github.event_name == 'push'
-      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.IMAGE_REPO_USERNAME }}
-        password: ${{ secrets.IMAGE_REPO_PASSWORD }}
+    # Image pushes are disabled until the Strimzi CI/CD and quay.io/strimzi credentials are set up
+    # (https://github.com/strimzi/mcp/issues/399, https://github.com/strimzi/mcp/issues/400).
+    # - name: Login to container registry
+    #   if: github.event_name == 'push'
+    #   uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+    #   with:
+    #     registry: ${{ env.REGISTRY }}
+    #     username: ${{ secrets.IMAGE_REPO_USERNAME }}
+    #     password: ${{ secrets.IMAGE_REPO_PASSWORD }}
 
-    - name: Build and push container images (main)
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      run: |
-        ./mvnw package -DskipTests \
-          -Dquarkus.container-image.build=true \
-          -Dquarkus.container-image.push=true \
-          -Dquarkus.container-image.registry=${{ env.REGISTRY }} \
-          -Dquarkus.container-image.group=${{ env.IMAGE_GROUP }} \
-          -Dquarkus.container-image.tag=latest
+    # - name: Build and push container images (main)
+    #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    #   run: |
+    #     ./mvnw package -DskipTests \
+    #       -Dquarkus.container-image.build=true \
+    #       -Dquarkus.container-image.push=true \
+    #       -Dquarkus.container-image.registry=${{ env.REGISTRY }} \
+    #       -Dquarkus.container-image.group=${{ env.IMAGE_GROUP }} \
+    #       -Dquarkus.container-image.tag=latest
 
-    - name: Set up QEMU
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+    # - name: Set up QEMU
+    #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    #   uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
-    - name: Set up Docker Buildx
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+    # - name: Set up Docker Buildx
+    #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    #   uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-    - name: Build and push Connect image (main)
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      run: |
-        ./mvnw package -pl systemtest -Pbuild-connect-image -DskipTests \
-          -Dcontainer.engine=docker
+    # - name: Build and push Connect image (main)
+    #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    #   run: |
+    #     ./mvnw package -pl systemtest -Pbuild-connect-image -DskipTests \
+    #       -Dcontainer.engine=docker

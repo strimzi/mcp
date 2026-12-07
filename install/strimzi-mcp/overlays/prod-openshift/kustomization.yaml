@@ -1,15 +1,15 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: streamshub-mcp
+namespace: strimzi-mcp
 
 labels:
 - pairs:
-    app.kubernetes.io/name: streamshub-mcp-strimzi
+    app.kubernetes.io/name: strimzi-mcp
   includeSelectors: true
   includeTemplates: true
 - pairs:
-    app.kubernetes.io/part-of: streamshub
+    app.kubernetes.io/part-of: strimzi
     app.kubernetes.io/managed-by: kustomize
   includeTemplates: true
 

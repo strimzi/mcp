@@ -2,17 +2,17 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.streamshub</groupId>
-        <artifactId>streamshub-mcp</artifactId>
-        <version>0.3.0-SNAPSHOT</version>
+        <groupId>io.strimzi.mcp</groupId>
+        <artifactId>mcp</artifactId>
+        <version>0.4.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>streamshub-loki-log-provider</artifactId>
+    <artifactId>loki-log-provider</artifactId>
 
     <dependencies>
         <dependency>
-            <groupId>io.streamshub</groupId>
-            <artifactId>streamshub-mcp-common</artifactId>
+            <groupId>io.strimzi.mcp</groupId>
+            <artifactId>common</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

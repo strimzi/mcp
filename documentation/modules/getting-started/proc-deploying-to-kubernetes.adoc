@@ -27,7 +27,7 @@ You can clone with git, or download and extract a ZIP from the {GitHubRepo}[GitH
 [source,bash,subs="attributes+"]
 ----
 git clone {GitHubRepo}.git
-cd streamshub-mcp
+cd mcp
 ./dev/scripts/setup-strimzi.sh deploy
 ----
 
@@ -55,7 +55,8 @@ See xref:ref-kubernetes-deployment-issues-troubleshooting[the troubleshooting se
 
 == Step 2: Deploy the MCP server
 
-Replace `<version>` with a tag from the {GitHubRepo}/releases[releases page] (for example, `{ReleaseExample}`):
+Replace `<version>` with a tag from the {GitHubRepo}/releases[releases page] (for example, `{ReleaseExample}`).
+These commands use the names of 0.4.0 and later; earlier releases deploy to the `streamshub-mcp` namespace (see xref:proc-upgrading-from-0-3-installing[]):
 
 [source,bash,subs="attributes+"]
 ----
@@ -72,7 +73,7 @@ For production use, see xref:production-deployment-{context}[Production deployme
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp rollout status deployment/streamshub-mcp-strimzi --timeout=120s
+kubectl -n strimzi-mcp rollout status deployment/strimzi-mcp --timeout=120s
 ----
 
 == Step 3: Access the server
@@ -81,7 +82,7 @@ Use port-forwarding to reach the server from your local machine:
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp port-forward svc/streamshub-mcp-strimzi 8080:8080
+kubectl -n strimzi-mcp port-forward svc/strimzi-mcp 8080:8080
 ----
 
 Leave this running in a terminal. The MCP endpoint is now available at `http://localhost:8080/mcp`.
@@ -90,7 +91,7 @@ Leave this running in a terminal. The MCP endpoint is now available at `http://l
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp port-forward deployment/streamshub-mcp-strimzi 9000:9000
+kubectl -n strimzi-mcp port-forward deployment/strimzi-mcp 9000:9000
 curl -s http://localhost:9000/q/health/ready
 ----
 

@@ -1,5 +1,5 @@
 ---
-description: Step-by-step guide for adding a new MCP tool to StreamsHub
+description: Step-by-step guide for adding a new MCP tool to the MCP Server for Strimzi
 globs:
   - "**/tool/**/*.java"
   - "**/service/**/*.java"

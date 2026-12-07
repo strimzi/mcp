@@ -61,6 +61,6 @@ available. This can happen when:
    guide)
 
 To use Prometheus for metrics, set:
-  MCP_METRICS_PROVIDER=streamshub-prometheus
+  MCP_METRICS_PROVIDER=strimzi-prometheus
   QUARKUS_REST_CLIENT_PROMETHEUS_URL=http://prometheus.monitoring:9090
 ----
