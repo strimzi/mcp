@@ -17,7 +17,7 @@ kubectl cluster-info
 kubectl get crd | grep strimzi
 
 # Check server logs
-kubectl -n streamshub-mcp logs deployment/streamshub-mcp-strimzi
+kubectl -n strimzi-mcp logs deployment/strimzi-mcp
 ----
 
 == RBAC permission errors
@@ -30,10 +30,10 @@ If you see permission errors:
 kubectl auth can-i list kafkas --all-namespaces
 
 # Check the ServiceAccount exists
-kubectl get serviceaccount -n streamshub-mcp
+kubectl get serviceaccount -n strimzi-mcp
 
 # Check the ClusterRoleBinding exists
-kubectl get clusterrolebinding | grep streamshub-mcp
+kubectl get clusterrolebinding | grep strimzi-mcp
 ----
 
 == Cannot connect from AI assistant

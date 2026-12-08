@@ -229,7 +229,7 @@ deploy() {
     fi
     echo ""
     echo "MCP server configuration:"
-    echo "  MCP_LOG_PROVIDER=streamshub-opensearch"
+    echo "  MCP_LOG_PROVIDER=strimzi-opensearch"
     echo "  QUARKUS_REST_CLIENT_OPENSEARCH_URL=https://elasticsearch-es-http.$ES_NS.svc:9200"
     echo "  MCP_LOG_OPENSEARCH_AUTH_MODE=bearer-token"
     echo "  MCP_LOG_OPENSEARCH_BEARER_TOKEN=\$(oc get secret elasticsearch-mcp-read-token -n $ES_NS -o jsonpath='{.data.token}' | base64 -d)"

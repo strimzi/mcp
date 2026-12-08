@@ -64,7 +64,7 @@ echo "==> Setting version to $RELEASE_VERSION"
     -DgenerateBackupPoms=false \
     -q
 
-(cd install/strimzi-mcp/base && kustomize edit set image "quay.io/streamshub/strimzi-mcp:${RELEASE_VERSION}")
+(cd install/strimzi-mcp/base && kustomize edit set image "quay.io/strimzi/mcp:${RELEASE_VERSION}")
 
 echo "==> Verifying build compiles"
 ./mvnw package -DskipTests -Dquarkus.container-image.build=false -q

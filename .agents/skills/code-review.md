@@ -59,7 +59,7 @@ Scan the changed files and classify into categories. This guides which checks ap
 - [ ] Tool name is `snake_case` following the `verb_resource` pattern.
 - [ ] Namespace parameter is `@ToolArg(required = false)`.
 - [ ] Shared parameter descriptions use `StrimziToolsPrompts` constants.
-- [ ] New tool name added to `McpDiscoveryTest.testToolDiscovery()` (in `strimzi-mcp/src/test/.../tool/`).
+- [ ] New tool name added to `McpDiscoveryTest.testToolDiscovery()` (in `mcp-server/src/test/.../tool/`).
 - [ ] New tool metadata added to `McpDiscoveryTest.testToolMetadata()` and composite tools to `compositeToolNames()`.
 
 ### 2.3 — Service Pattern (category: Service)
@@ -135,7 +135,7 @@ Scan the changed files and classify into categories. This guides which checks ap
 
 ### 2.10 — Tests (category: Tests or any new tool/service)
 
-- [ ] New tools have their name added to `McpDiscoveryTest.testToolDiscovery()` (in `strimzi-mcp/src/test/.../tool/`).
+- [ ] New tools have their name added to `McpDiscoveryTest.testToolDiscovery()` (in `mcp-server/src/test/.../tool/`).
 - [ ] `ToolGuardrailsEnforcementTest.EXPECTED_TOOL_METHOD_COUNT` bumped for the new tool, and its `@ToolGuardrails` palette + class-level `@MeasuredTool` pass the enforcement checks.
 - [ ] New services have a corresponding unit test class.
 - [ ] Test names follow pattern `testDescriptiveName` in camelCase (e.g., `testListClustersReturnsEmptyWhenNoneExist`).

@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: streamshub-mcp-strimzi
+  name: strimzi-mcp
 spec:
   template:
     spec:
@@ -9,5 +9,5 @@ spec:
         - name: strimzi-mcp
           imagePullPolicy: Always
           env:
-            - name: QUARKUS_LOG_CATEGORY__IO_STREAMSHUB_MCP__LEVEL
+            - name: QUARKUS_LOG_CATEGORY__IO_STRIMZI_MCP__LEVEL
               value: "DEBUG"

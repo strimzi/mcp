@@ -10,7 +10,7 @@ Use port-forwarding to access the server from your local machine:
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp port-forward svc/streamshub-mcp-strimzi 8080:8080
+kubectl -n strimzi-mcp port-forward svc/strimzi-mcp 8080:8080
 ----
 
 Configure your MCP client to use `http://localhost:8080/mcp`.
@@ -26,7 +26,7 @@ WARNING: The Route does not authenticate callers. Anyone who can reach the route
 kubectl apply -k install/strimzi-mcp/overlays/prod-openshift/
 
 # Get the Route hostname
-ROUTE_HOST=$(oc -n streamshub-mcp get route streamshub-mcp-strimzi -o jsonpath='{.spec.host}')
+ROUTE_HOST=$(oc -n strimzi-mcp get route strimzi-mcp -o jsonpath='{.spec.host}')
 echo "MCP Server URL: https://${ROUTE_HOST}/mcp"
 ----
 
@@ -34,8 +34,8 @@ Alternatively, create a Route manually:
 
 [source,bash]
 ----
-oc -n streamshub-mcp create route edge streamshub-mcp-strimzi \
-  --service=streamshub-mcp-strimzi \
+oc -n strimzi-mcp create route edge strimzi-mcp \
+  --service=strimzi-mcp \
   --port=http
 ----
 
@@ -53,8 +53,8 @@ Create an Ingress resource for external access on standard Kubernetes:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: streamshub-mcp-strimzi
-  namespace: streamshub-mcp
+  name: strimzi-mcp
+  namespace: strimzi-mcp
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
@@ -71,7 +71,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: streamshub-mcp-strimzi
+            name: strimzi-mcp
             port:
               number: 8080
 ----

@@ -83,7 +83,7 @@ To enable OpenSearch:
 [source,bash]
 ----
 QUARKUS_REST_CLIENT_OPENSEARCH_URL=http://opensearch.monitoring:9200
-MCP_LOG_PROVIDER=streamshub-opensearch
+MCP_LOG_PROVIDER=strimzi-opensearch
 ----
 
 *For OpenShift deployments* (ECK with log forwarding already configured), the setup script displays the configuration after deployment. For local development:
@@ -91,7 +91,7 @@ MCP_LOG_PROVIDER=streamshub-opensearch
 [source,bash]
 ----
 # Configure MCP server with API key authentication (recommended)
-MCP_LOG_PROVIDER=streamshub-opensearch
+MCP_LOG_PROVIDER=strimzi-opensearch
 QUARKUS_REST_CLIENT_OPENSEARCH_URL=https://elasticsearch-es-http.elasticsearch-logging.svc:9200
 MCP_LOG_OPENSEARCH_AUTH_MODE=bearer-token
 MCP_LOG_OPENSEARCH_BEARER_TOKEN=$(oc get secret elasticsearch-mcp-read-token -n elasticsearch-logging -o jsonpath='{.data.token}' | base64 -d)
@@ -113,9 +113,9 @@ QUARKUS_TLS_TRUST_ALL=true
 ES_URL=$(kubectl -n elasticsearch get svc elasticsearch -o jsonpath='{.spec.clusterIP}')
 
 # Configure MCP server
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_REST_CLIENT_OPENSEARCH_URL=http://${ES_URL}:9200 \
-  MCP_LOG_PROVIDER=streamshub-opensearch
+  MCP_LOG_PROVIDER=strimzi-opensearch
 ----
 
 [id='opensearch-authentication-{context}']
@@ -150,7 +150,7 @@ If you need to use the `elastic` superuser credentials from an existing Secret i
 [source,bash]
 ----
 # Update Deployment to use credentials from a Secret
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_OPENSEARCH_AUTH_MODE=basic \
   --from=secret/elasticsearch-auth
 ----
@@ -172,7 +172,7 @@ Override these if your log aggregation pipeline uses custom field names:
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   MCP_LOG_OPENSEARCH_FIELD_NAMESPACE=k8s_namespace \
   MCP_LOG_OPENSEARCH_FIELD_POD=k8s_pod \
   MCP_LOG_OPENSEARCH_FIELD_CONTAINER=k8s_container
@@ -203,7 +203,7 @@ Just point the URL to your Elasticsearch endpoint:
 [source,bash]
 ----
 QUARKUS_REST_CLIENT_OPENSEARCH_URL=http://elasticsearch.monitoring:9200
-MCP_LOG_PROVIDER=streamshub-opensearch
+MCP_LOG_PROVIDER=strimzi-opensearch
 ----
 
 [id='opensearch-tls-configuration-{context}']
@@ -231,7 +231,7 @@ QUARKUS_REST_CLIENT_OPENSEARCH_KEY_STORE_TYPE=PKCS12
 [source,bash]
 ----
 # Check MCP server logs
-kubectl -n streamshub-mcp logs -l app=streamshub-mcp-strimzi
+kubectl -n strimzi-mcp logs -l app.kubernetes.io/name=strimzi-mcp
 
 # Test log collection through your AI assistant
 # Ask: "Collect logs from mcp-cluster"

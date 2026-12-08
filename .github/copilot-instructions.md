@@ -1,4 +1,4 @@
-# StreamsHub MCP -- Copilot Instructions
+# MCP -- Copilot Instructions
 
 Multi-module Quarkus monorepo providing MCP servers for Kubernetes-based streaming platforms.
 Java 21, Quarkus 3.x.

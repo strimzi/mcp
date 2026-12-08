@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>io.streamshub</groupId>
-    <artifactId>streamshub-mcp</artifactId>
-    <version>0.3.0-SNAPSHOT</version>
+    <groupId>io.strimzi.mcp</groupId>
+    <artifactId>mcp</artifactId>
+    <version>0.4.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
         <module>common</module>
-        <module>metrics-prometheus</module>
+        <module>metrics-prometheus-provider</module>
         <module>loki-log-provider</module>
         <module>opensearch-log-provider</module>
-        <module>strimzi-mcp</module>
+        <module>mcp-server</module>
         <module>systemtest</module>
     </modules>
 
@@ -44,23 +44,23 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>io.streamshub</groupId>
-                <artifactId>streamshub-mcp-common</artifactId>
+                <groupId>io.strimzi.mcp</groupId>
+                <artifactId>common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.streamshub</groupId>
-                <artifactId>streamshub-metrics-prometheus</artifactId>
+                <groupId>io.strimzi.mcp</groupId>
+                <artifactId>metrics-prometheus-provider</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.streamshub</groupId>
-                <artifactId>streamshub-loki-log-provider</artifactId>
+                <groupId>io.strimzi.mcp</groupId>
+                <artifactId>loki-log-provider</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.streamshub</groupId>
-                <artifactId>streamshub-opensearch-log-provider</artifactId>
+                <groupId>io.strimzi.mcp</groupId>
+                <artifactId>opensearch-log-provider</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

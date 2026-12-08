@@ -46,6 +46,6 @@ If you do not apply the optional sensitive Role, the following features are unav
 
 * *Certificate details* -- `get_kafka_cluster_certificates` cannot read TLS certificate metadata from Secrets. The certificate step of `audit_kafka_security` is likewise recorded as a failed step, while the rest of the audit still completes.
 * *Drain Cleaner TLS check* -- `check_drain_cleaner_readiness` cannot read the Drain Cleaner TLS Secret, so the check is listed in `unverified_checks` and does not fail `overall_ready`.
-* *Direct metrics scraping* -- The default `streamshub-pod-scraping` metrics provider cannot access pod metrics endpoints via `pods/proxy`. You must use the `streamshub-prometheus` provider instead (see xref:ref-metrics-configuration-configuring[the Prometheus provider configuration]).
+* *Direct metrics scraping* -- The default `strimzi-pod-scraping` metrics provider cannot access pod metrics endpoints via `pods/proxy`. You must use the `strimzi-prometheus` provider instead (see xref:ref-metrics-configuration-configuring[the Prometheus provider configuration]).
 
 All other tools work normally without the sensitive Role.

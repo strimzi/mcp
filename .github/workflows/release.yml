@@ -10,7 +10,7 @@ on:
 
 env:
   REGISTRY: quay.io
-  IMAGE_GROUP: streamshub
+  IMAGE_GROUP: strimzi
 
 jobs:
   release:

@@ -1,7 +1,7 @@
 ---
 name: add-system-test
 description: >-
-  Write a new system (e2e) test for the StreamsHub MCP project.
+  Write a new system (e2e) test for the MCP project.
 metadata:
   user-invocable: true
   disable-model-invocation: true

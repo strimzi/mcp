@@ -1,15 +1,15 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: streamshub-mcp-strimzi-sensitive
+  name: strimzi-mcp-sensitive
   labels:
-    app.kubernetes.io/name: streamshub-mcp-strimzi
-    app.kubernetes.io/part-of: streamshub
+    app.kubernetes.io/name: strimzi-mcp
+    app.kubernetes.io/part-of: strimzi
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: streamshub-mcp-strimzi-sensitive
+  name: strimzi-mcp-sensitive
 subjects:
   - kind: ServiceAccount
-    name: streamshub-mcp-strimzi
-    namespace: streamshub-mcp
+    name: strimzi-mcp
+    namespace: strimzi-mcp

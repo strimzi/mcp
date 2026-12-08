@@ -76,13 +76,13 @@ Create these before deploying to configure the server:
 [source,bash]
 ----
 # Create a ConfigMap with your configuration
-kubectl -n streamshub-mcp create configmap strimzi-mcp-config \
+kubectl -n strimzi-mcp create configmap strimzi-mcp-config \
   --from-literal=MCP_LOG_TAIL_LINES=500 \
-  --from-literal=MCP_METRICS_PROVIDER=streamshub-prometheus \
+  --from-literal=MCP_METRICS_PROVIDER=strimzi-prometheus \
   --from-literal=QUARKUS_REST_CLIENT_PROMETHEUS_URL=http://prometheus.monitoring:9090
 
 # Create a Secret for sensitive values
-kubectl -n streamshub-mcp create secret generic strimzi-mcp-secrets \
+kubectl -n strimzi-mcp create secret generic strimzi-mcp-secrets \
   --from-literal=QUARKUS_REST_CLIENT_PROMETHEUS_USERNAME=your-username \
   --from-literal=QUARKUS_REST_CLIENT_PROMETHEUS_PASSWORD=your-password
 ----

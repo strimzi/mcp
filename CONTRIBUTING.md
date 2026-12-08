@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to StreamsHub MCP are welcome.
+Contributions are welcome.
 
 ## Getting started
 
@@ -57,30 +57,30 @@ Build the container image and deploy to a local cluster:
 
 ```bash
 # Build the image
-./mvnw package -pl strimzi-mcp -am -DskipTests \
+./mvnw package -pl mcp-server -am -DskipTests \
   -Dquarkus.container-image.build=true \
   -Dquarkus.container-image.tag=dev
 
 # Deploy (with Kind, Minikube, k3d image loading, or OpenShift)
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --kind
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --minikube
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --k3d
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --ocp
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --ocp --loki --prometheus
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --kind
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --minikube
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --k3d
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --ocp
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --ocp --loki --prometheus
 
 # Add --sensitive to grant Secret access (certificate and Drain Cleaner TLS checks)
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:dev --ocp --loki --prometheus --sensitive
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --ocp --loki --prometheus --sensitive
 
 # Or build and push to a custom registry, then deploy
-./mvnw package -pl strimzi-mcp -am -DskipTests \
+./mvnw package -pl mcp-server -am -DskipTests \
   -Dquarkus.container-image.build=true \
   -Dquarkus.container-image.push=true \
   -Dquarkus.container-image.registry=quay.io \
   -Dquarkus.container-image.group=your-user \
-  -Dquarkus.container-image.name=strimzi-mcp \
+  -Dquarkus.container-image.name=mcp \
   -Dquarkus.container-image.tag=test
 
-./dev/scripts/dev-deploy.sh quay.io/your-user/strimzi-mcp:test
+./dev/scripts/dev-deploy.sh quay.io/your-user/mcp:test
 ```
 
 ## Code style and patterns

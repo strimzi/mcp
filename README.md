@@ -1,11 +1,11 @@
-# StreamsHub MCP
+# MCP
 
-[![Build](https://github.com/streamshub/streamshub-mcp/actions/workflows/build.yml/badge.svg)](https://github.com/streamshub/streamshub-mcp/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/streamshub/streamshub-mcp)](https://github.com/streamshub/streamshub-mcp/releases/latest)
-[![License](https://img.shields.io/github/license/streamshub/streamshub-mcp)](LICENSE)
+[![Build](https://github.com/strimzi/mcp/actions/workflows/build.yml/badge.svg)](https://github.com/strimzi/mcp/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/strimzi/mcp)](https://github.com/strimzi/mcp/releases/latest)
+[![License](https://img.shields.io/github/license/strimzi/mcp)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-21%2B-blue)
 
-StreamsHub MCP provides Model Context Protocol (MCP) servers that give AI assistants direct access to Kubernetes-based streaming infrastructure.
+This repository provides Model Context Protocol (MCP) servers that give AI assistants direct access to Kubernetes-based streaming infrastructure.
 Each component of your streaming stack gets its own MCP server that can be deployed independently.
 
 Works with any MCP-compatible client including Claude Code, Claude Desktop, VS Code, Copilot, and more.
@@ -14,11 +14,11 @@ Works with any MCP-compatible client including Claude Code, Claude Desktop, VS C
 
 | Server | Description |
 |--------|-------------|
-| [MCP Server for Strimzi](strimzi-mcp/) | Manage and troubleshoot Strimzi-managed Kafka clusters on Kubernetes |
+| [MCP Server for Strimzi](mcp-server/) | Manage and troubleshoot Strimzi-managed Kafka clusters on Kubernetes |
 
 ## Key capabilities
 
-StreamsHub MCP servers leverage the full MCP specification:
+The MCP servers leverage the full MCP specification:
 
 - **Prompt templates** -- Structured diagnostic workflows that guide the LLM step-by-step through complex troubleshooting
 - **Resource templates** -- Live cluster state exposed as structured context that clients can attach directly to conversations
@@ -29,10 +29,10 @@ StreamsHub MCP servers leverage the full MCP specification:
 ## Quickstart
 
 ```bash
-kubectl apply -k "https://github.com/streamshub/streamshub-mcp/install/strimzi-mcp/overlays/dev?ref=<release-tag>"   # deploy (tags: releases page)
-kubectl -n streamshub-mcp rollout status deploy/streamshub-mcp-strimzi                                               # wait until ready
-kubectl -n streamshub-mcp port-forward svc/streamshub-mcp-strimzi 8080:8080                                          # expose locally
-claude mcp add --transport http strimzi http://localhost:8080/mcp                                                    # connect a client (Claude Code shown)
+kubectl apply -k "https://github.com/strimzi/mcp/install/strimzi-mcp/overlays/dev?ref=<release-tag>"   # deploy (tags: releases page)
+kubectl -n strimzi-mcp rollout status deploy/strimzi-mcp                                               # wait until ready
+kubectl -n strimzi-mcp port-forward svc/strimzi-mcp 8080:8080                                          # expose locally
+claude mcp add --transport http strimzi http://localhost:8080/mcp                                      # connect a client (Claude Code shown)
 ```
 
 The server needs Strimzi-managed Kafka resources to inspect; the getting started guide shows how to set up a test cluster
@@ -66,7 +66,7 @@ For more details:
 
 ## Security
 
-To report a vulnerability, follow the organisation-wide [security policy](https://github.com/streamshub/.github/blob/main/SECURITY.md).
+To report a vulnerability, follow the organisation-wide [security policy](https://github.com/strimzi/.github/blob/main/SECURITY.md).
 
 ## License
 

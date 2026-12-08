@@ -16,6 +16,8 @@ include::../modules/installing/proc-building-the-container-image.adoc[leveloffse
 
 include::../modules/installing/proc-deploying-to-kubernetes-overlays.adoc[leveloffset=+1]
 
+include::../modules/installing/proc-upgrading-from-0-3.adoc[leveloffset=+1]
+
 include::../modules/installing/ref-deployment-resources.adoc[leveloffset=+1]
 
 include::../modules/installing/proc-configuring-rbac.adoc[leveloffset=+1]

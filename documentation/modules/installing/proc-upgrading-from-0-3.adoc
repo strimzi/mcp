@@ -1,0 +1,63 @@
+// Module included in the following assemblies:
+// assembly-installing.adoc
+
+[id='proc-upgrading-from-0-3-{context}']
+= Upgrading from 0.3.0
+
+Version 0.4.0 is the first release under the Strimzi organisation and renames the deployment.
+The manifests deploy to the `strimzi-mcp` namespace with resources named `strimzi-mcp`, instead of the `streamshub-mcp` namespace and the `streamshub-mcp-strimzi` resources of 0.3.0.
+Applying the new manifests creates a second deployment instead of updating the existing one, so remove the 0.3.0 resources first.
+
+.Procedure
+
+. Record what you added to the 0.3.0 deployment, because deleting the `streamshub-mcp` namespace deletes it.
+This includes the `strimzi-mcp-config` ConfigMap, the `strimzi-mcp-secrets` Secret, authentication Secrets for Loki, Prometheus or OpenSearch, image pull Secrets, NetworkPolicies and Ingresses in the namespace, and environment variables set on the Deployment:
++
+[source,shell]
+----
+kubectl get configmap,secret,networkpolicy,ingress -n streamshub-mcp
+kubectl set env deployment/streamshub-mcp-strimzi -n streamshub-mcp --list
+----
+
+. Delete the resources of the 0.3.0 overlay you deployed, for example `prod`:
++
+[source,shell,subs="attributes+"]
+----
+kubectl delete -k "{GitHubRepo}/install/strimzi-mcp/overlays/prod?ref=v0.3.0"
+----
++
+This also deletes the `streamshub-mcp` namespace.
+
+. Delete the 0.3.0 resources you applied from the `optional` directory:
++
+[source,shell]
+----
+kubectl delete role,rolebinding streamshub-mcp-strimzi-sensitive -n kafka-namespace
+kubectl delete clusterrolebinding streamshub-mcp-strimzi-cluster-monitoring-view streamshub-mcp-strimzi-logging-application-view --ignore-not-found
+----
++
+Run the first command in each Kafka namespace where you granted access to sensitive resources.
+Keep the `cluster-logging-application-view` ClusterRole, which OpenShift Logging can also provide.
+
+. Deploy the new version as described in xref:proc-deploying-to-kubernetes-overlays-{context}[].
+Re-apply the optional resources you use from the new `optional` directory, as described in xref:proc-configuring-rbac-{context}[].
+The PodMonitor keeps its name but selects the new `app.kubernetes.io/name: strimzi-mcp` label.
+
+. Re-create what you recorded in the first step in the `strimzi-mcp` namespace, then restart the server with `kubectl rollout restart deployment/strimzi-mcp -n strimzi-mcp`.
+While doing so:
++
+* Replace `streamshub-mcp-strimzi` with `strimzi-mcp` in labels and selectors, for example in a NetworkPolicy `podSelector`.
+* If you set `mcp.log.provider` or `mcp.metrics.provider` (`MCP_LOG_PROVIDER` or `MCP_METRICS_PROVIDER`), replace the `streamshub-` prefix with `strimzi-`, for example `strimzi-prometheus` instead of `streamshub-prometheus`.
+Deployments that use the default providers need no change.
+* Rename `io.streamshub.mcp` log categories to `io.strimzi.mcp`, for example `QUARKUS_LOG_CATEGORY__IO_STRIMZI_MCP__LEVEL` instead of `QUARKUS_LOG_CATEGORY__IO_STREAMSHUB_MCP__LEVEL`.
+
+. Update references to the old names outside the namespace:
++
+* MCP clients: the in-cluster URL is `http://strimzi-mcp.strimzi-mcp.svc:8080/mcp`, and the default OpenShift Route host changes with the Service and namespace names.
+* NetworkPolicies in the Prometheus, Loki or OpenSearch namespaces that admit the `streamshub-mcp` namespace.
+* Prometheus scrape configurations that select the `streamshub-mcp` namespace or the `streamshub-mcp-strimzi` label.
+* RoleBindings and backend role mappings for the `system:serviceaccount:streamshub-mcp:streamshub-mcp-strimzi` identity, which is now `system:serviceaccount:strimzi-mcp:strimzi-mcp`.
+
+. If you deploy with your own manifests or overlays, change the image from `quay.io/streamshub/strimzi-mcp` to `quay.io/strimzi/mcp`, and update patches and selectors that name `streamshub-mcp` or `streamshub-mcp-strimzi`.
+
+Custom log or metrics providers built against the SPI module depend on `io.strimzi.mcp:common` instead of `io.streamshub:streamshub-mcp-common`, and use the `io.strimzi.mcp` packages instead of `io.streamshub.mcp`.

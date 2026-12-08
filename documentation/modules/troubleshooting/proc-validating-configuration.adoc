@@ -13,13 +13,13 @@
 [source,bash]
 ----
 # Check environment variables on the running pod
-kubectl -n streamshub-mcp exec deployment/streamshub-mcp-strimzi -- env | sort
+kubectl -n strimzi-mcp exec deployment/strimzi-mcp -- env | sort
 
 # Check if the ConfigMap was applied
-kubectl -n streamshub-mcp get configmap strimzi-mcp-config -o yaml
+kubectl -n strimzi-mcp get configmap strimzi-mcp-config -o yaml
 
 # Check if the deployment references the ConfigMap
-kubectl -n streamshub-mcp get deployment streamshub-mcp-strimzi -o yaml | grep -A 5 envFrom
+kubectl -n strimzi-mcp get deployment strimzi-mcp -o yaml | grep -A 5 envFrom
 ----
 
 *Common causes:*
@@ -28,7 +28,7 @@ kubectl -n streamshub-mcp get deployment streamshub-mcp-strimzi -o yaml | grep -
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp rollout restart deployment/streamshub-mcp-strimzi
+kubectl -n strimzi-mcp rollout restart deployment/strimzi-mcp
 ----
 
 *2. ConfigMap not referenced* -- The deployment must reference the ConfigMap via `envFrom`.

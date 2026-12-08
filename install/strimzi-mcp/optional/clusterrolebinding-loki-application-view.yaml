@@ -1,15 +1,15 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: streamshub-mcp-strimzi-logging-application-view
+  name: strimzi-mcp-logging-application-view
   labels:
-    app.kubernetes.io/name: streamshub-mcp-strimzi
-    app.kubernetes.io/part-of: streamshub
+    app.kubernetes.io/name: strimzi-mcp
+    app.kubernetes.io/part-of: strimzi
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: cluster-logging-application-view
 subjects:
   - kind: ServiceAccount
-    name: streamshub-mcp-strimzi
-    namespace: streamshub-mcp
+    name: strimzi-mcp
+    namespace: strimzi-mcp

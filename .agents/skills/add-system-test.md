@@ -1,5 +1,5 @@
-Write a new system (e2e) test for the StreamsHub MCP project. System tests live in
-`systemtest/src/test/java/io/streamshub/mcp/systemtest/` and run against a real Kubernetes cluster.
+Write a new system (e2e) test for the MCP project. System tests live in
+`systemtest/src/test/java/io/strimzi/mcp/systemtest/` and run against a real Kubernetes cluster.
 
 $ARGUMENTS
 
@@ -7,7 +7,7 @@ $ARGUMENTS
 
 ## Step 1 — Create the Test Class
 
-Create in `systemtest/src/test/java/io/streamshub/mcp/systemtest/tools/` (or `metrics/`, `resources/`):
+Create in `systemtest/src/test/java/io/strimzi/mcp/systemtest/tools/` (or `metrics/`, `resources/`):
 
 ```java
 @Epic("Strimzi MCP E2E")
@@ -207,7 +207,7 @@ Use constants from `Constants` class (not hardcoded strings):
 - `Constants.KAFKA_CLUSTER_NAME_2` — `"mcp-cluster-2"` (for multi-cluster tests)
 - `Constants.KAFKA_NAMESPACE` — `"strimzi-kafka"`
 - `Constants.KAFKA_NAMESPACE_2` — `"strimzi-kafka-2"` (for multi-namespace tests)
-- `Constants.MCP_NAMESPACE` — `"streamshub-mcp"`
+- `Constants.MCP_NAMESPACE` — `"strimzi-mcp"`
 - `Constants.STRIMZI_NAMESPACE` — `"strimzi"`
 - `Constants.TOPIC_NAME` — `"mcp-test-topic"`
 - `Constants.CONNECT_CLUSTER_NAME` — `"mcp-connect"`

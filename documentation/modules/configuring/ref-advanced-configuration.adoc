@@ -54,7 +54,7 @@ If you use a ServiceMonitor instead, it selects a Service port, so add a `manage
 apiVersion: v1
 kind: Service
 metadata:
-  name: streamshub-mcp-strimzi
+  name: strimzi-mcp
 spec:
   ports:
     - name: http
@@ -70,11 +70,11 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: streamshub-mcp
+  name: strimzi-mcp
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: streamshub-mcp-strimzi
+      app.kubernetes.io/name: strimzi-mcp
   endpoints:
     - port: management
       path: /q/metrics
@@ -139,10 +139,10 @@ QUARKUS_MCP_SERVER_METRICS_ENABLED=false
   kubernetes_sd_configs:
     - role: pod
       namespaces:
-        names: [streamshub-mcp]
+        names: [strimzi-mcp]
   relabel_configs:
     - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
-      regex: streamshub-mcp-strimzi
+      regex: strimzi-mcp
       action: keep
     - source_labels: [__meta_kubernetes_pod_container_port_name]
       regex: management
@@ -192,7 +192,7 @@ When deploying with `dev-deploy.sh`, use the `--otel` flag:
 
 [source,bash]
 ----
-./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:latest --ocp --otel
+./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:latest --ocp --otel
 ----
 
 This sets `QUARKUS_OTEL_SDK_DISABLED=false` and defaults the endpoint to the Jaeger collector.
@@ -201,7 +201,7 @@ You can override the endpoint via environment variable:
 [source,bash]
 ----
 QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT=http://custom-collector:4317 \
-  ./dev/scripts/dev-deploy.sh quay.io/streamshub/strimzi-mcp:latest --ocp --otel
+  ./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:latest --ocp --otel
 ----
 
 *Manual configuration (in-Kubernetes-cluster gRPC):*

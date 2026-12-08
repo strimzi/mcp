@@ -1,4 +1,4 @@
-Add a new MCP tool to the StreamsHub MCP project following the established patterns.
+Add a new MCP tool to the MCP Server for Strimzi following the established patterns.
 
 $ARGUMENTS
 
@@ -7,7 +7,7 @@ $ARGUMENTS
 ## Step 1 — Design the DTO
 
 Create or update the response record in the appropriate domain sub-package under
-`strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/dto/` (e.g., `dto/kafka/`, `dto/kafkatopic/`,
+`mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/dto/` (e.g., `dto/kafka/`, `dto/kafkatopic/`,
 `dto/kafkauser/`, `dto/kafkaconnect/`, `dto/kafkamirrormaker2/`, `dto/kafkabridge/`, `dto/operator/`, `dto/metrics/`):
 
 ```java
@@ -48,7 +48,7 @@ Rules:
 
 ## Step 2 — Implement the Service Method
 
-Add the business logic to the appropriate domain service in `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/service/`
+Add the business logic to the appropriate domain service in `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/service/`
 (e.g., `service/kafka/`, `service/kafkatopic/`, `service/kafkauser/`, `service/kafkaconnect/`,
 `service/kafkamirrormaker2/`, `service/kafkabridge/`, `service/operator/`, `service/metrics/`):
 
@@ -84,7 +84,7 @@ Rules:
 
 ## Step 3 — Create the Tool Method
 
-Add to the appropriate tools class in the domain sub-package under `strimzi-mcp/src/main/java/io/streamshub/mcp/strimzi/tool/`
+Add to the appropriate tools class in the domain sub-package under `mcp-server/src/main/java/io/strimzi/mcp/server/strimzi/tool/`
 (e.g., `tool/kafka/`, `tool/kafkatopic/`, `tool/kafkaconnect/`, `tool/kafkamirrormaker2/`,
 `tool/kafkabridge/`, `tool/operator/`, `tool/metrics/`, `tool/diagnostic/`):
 
@@ -139,7 +139,7 @@ Available `ToolMetaFields.Types` constants: `LIST`, `GET`, `OVERVIEW`, `LOGS`, `
 
 ## Step 4 — Register in McpDiscoveryTest
 
-Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.java`:
+Edit `mcp-server/src/test/java/io/strimzi/mcp/server/strimzi/tool/McpDiscoveryTest.java`:
 
 1. Add tool name to `testToolDiscovery()` expected list:
    ```java
@@ -163,7 +163,7 @@ Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.
    ```
 
 4. Bump `EXPECTED_TOOL_METHOD_COUNT` in
-   `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/ToolGuardrailsEnforcementTest.java`.
+   `mcp-server/src/test/java/io/strimzi/mcp/server/strimzi/tool/ToolGuardrailsEnforcementTest.java`.
    It asserts an exact `@Tool` method count and that every method carries the required guardrail
    palette (`@ToolGuardrails`) plus class-level `@MeasuredTool` — a new tool fails the build until
    the count is updated and the palette is present.
@@ -173,7 +173,7 @@ Edit `strimzi-mcp/src/test/java/io/streamshub/mcp/strimzi/tool/McpDiscoveryTest.
 ## Step 5 — Write Tests
 
 ### Unit test for the service
-Create `strimzi-mcp/src/test/java/.../service/XxxServiceTest.java`:
+Create `mcp-server/src/test/java/.../service/XxxServiceTest.java`:
 - Mock `KubernetesResourceService` interactions
 - Test with namespace and without (null namespace)
 - Test not-found case throws `McpException` (assert `getJsonRpcErrorCode()` / `getData()` where useful)

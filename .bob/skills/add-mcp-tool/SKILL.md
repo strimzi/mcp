@@ -1,7 +1,7 @@
 ---
 name: add-mcp-tool
 description: >-
-  Add a new MCP tool to the StreamsHub MCP project following the established
+  Add a new MCP tool to the MCP Server for Strimzi following the established
   patterns.
 metadata:
   user-invocable: true

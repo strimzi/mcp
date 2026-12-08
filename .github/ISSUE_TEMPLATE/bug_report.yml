@@ -6,7 +6,7 @@ labels: ['bug', 'needs-triage']
 body:
   - type: markdown
     attributes:
-      value: _Please use this only for bug reports. For questions or when you need help, use [GitHub Discussions](https://github.com/streamshub/streamshub-mcp/discussions)._
+      value: _Please use this only for bug reports. For questions or when you need help, use [Strimzi GitHub Discussions](https://github.com/strimzi/strimzi-kafka-operator/discussions)._
   - type: textarea
     attributes:
       label: Bug description
@@ -34,7 +34,7 @@ body:
   - type: input
     id: mcp-version
     attributes:
-      label: StreamsHub MCP version
+      label: MCP version
       description: Version or commit where the bug occurred
       placeholder: e.g. main, 0.1.0
     validations:

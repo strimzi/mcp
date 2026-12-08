@@ -10,13 +10,13 @@
 ----
 # For local development
 export QUARKUS_LOG_LEVEL=DEBUG
-export QUARKUS_LOG_CATEGORY__IO_STREAMSHUB_MCP__LEVEL=TRACE
+export QUARKUS_LOG_CATEGORY__IO_STRIMZI_MCP__LEVEL=TRACE
 ./mvnw quarkus:dev
 
 # For Kubernetes deployment
-kubectl -n streamshub-mcp set env deployment/streamshub-mcp-strimzi \
+kubectl -n strimzi-mcp set env deployment/strimzi-mcp \
   QUARKUS_LOG_LEVEL=DEBUG \
-  QUARKUS_LOG_CATEGORY__IO_STREAMSHUB_MCP__LEVEL=TRACE
+  QUARKUS_LOG_CATEGORY__IO_STRIMZI_MCP__LEVEL=TRACE
 ----
 
 *Where debug logs go:* In local development, logs appear in the terminal.
@@ -29,7 +29,7 @@ Debug and trace logging significantly increases log volume and may impact perfor
 |===
 |Category |What it shows
 
-|`io.streamshub.mcp` |All MCP server activity (tools, diagnostics, resources)
+|`io.strimzi.mcp` |All MCP server activity (tools, diagnostics, resources)
 |`io.quarkus.mcp` |MCP protocol-level messages (initialize, tool calls)
 |`io.fabric8.kubernetes` |Kubernetes API client requests and responses
 |===
@@ -38,7 +38,7 @@ Debug and trace logging significantly increases log volume and may impact perfor
 
 [source,bash]
 ----
-kubectl -n streamshub-mcp logs deployment/streamshub-mcp-strimzi | grep "diagnose"
+kubectl -n strimzi-mcp logs deployment/strimzi-mcp | grep "diagnose"
 ----
 
 == Collect diagnostic information
@@ -46,16 +46,16 @@ kubectl -n streamshub-mcp logs deployment/streamshub-mcp-strimzi | grep "diagnos
 [source,bash]
 ----
 # Server logs
-kubectl -n streamshub-mcp logs <pod-name> --tail=100
+kubectl -n strimzi-mcp logs <pod-name> --tail=100
 
 # Server status
-kubectl -n streamshub-mcp describe pod <pod-name>
+kubectl -n strimzi-mcp describe pod <pod-name>
 
 # RBAC permissions
-kubectl auth can-i --list --as=system:serviceaccount:streamshub-mcp:streamshub-mcp-strimzi
+kubectl auth can-i --list --as=system:serviceaccount:strimzi-mcp:strimzi-mcp
 
 # Configuration
-kubectl -n streamshub-mcp get deployment streamshub-mcp-strimzi -o yaml
+kubectl -n strimzi-mcp get deployment strimzi-mcp -o yaml
 ----
 
 == Report issues

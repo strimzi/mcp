@@ -10,7 +10,7 @@ The `install/strimzi-mcp/base/` directory contains the following resources:
 |===
 |File |Resource |Purpose
 
-|`namespace.yaml` |Namespace |Creates the `streamshub-mcp` namespace
+|`namespace.yaml` |Namespace |Creates the `strimzi-mcp` namespace
 |`serviceaccount.yaml` |ServiceAccount |Provides identity for the MCP server
 |`clusterrole.yaml` |ClusterRole |Grants read-only permissions for non-sensitive resources
 |`clusterrolebinding.yaml` |ClusterRoleBinding |Binds the ClusterRole to the ServiceAccount

@@ -1,7 +1,7 @@
 ---
 name: add-diagnostic-tool
 description: >-
-  Add a new composite diagnostic tool to the StreamsHub MCP project following
+  Add a new composite diagnostic tool to the MCP Server for Strimzi following
   the 3-phase workflow pattern.
 metadata:
   user-invocable: true
