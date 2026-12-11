@@ -88,16 +88,15 @@ jobs:
       uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.IMAGE_REPO_USERNAME }}
-        password: ${{ secrets.IMAGE_REPO_PASSWORD }}
+        username: ${{ secrets.QUAY_USER }}
+        password: ${{ secrets.QUAY_PASS }}
 
     - name: Build and push container image
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
       run: |
-        ./mvnw package -DskipTests \
-          -Dquarkus.container-image.build=true \
-          -Dquarkus.container-image.push=true \
-          -Dquarkus.container-image.registry=${{ env.REGISTRY }} \
-          -Dquarkus.container-image.group=${{ env.IMAGE_GROUP }}
+        MVN_ARGS="-B -DskipTests" make java_install docker_build
+        DOCKER_REGISTRY="$REGISTRY" DOCKER_ORG="$IMAGE_GROUP" DOCKER_TAG="$VERSION" make docker_tag docker_push
 
     - name: Create and push tag
       if: steps.tagcheck.outputs.exists == 'false'
