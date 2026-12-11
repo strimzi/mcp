@@ -13,12 +13,17 @@ all: java_verify docker_build docker_push
 clean: java_clean
 
 .PHONY: release
-release: release_maven
+release: release_maven release_install
 
 .PHONY: release_maven
 release_maven:
 	echo "Update pom versions to $(RELEASE_VERSION)"
 	./mvnw $(MVN_ARGS) versions:set -DnewVersion=$(shell echo $(RELEASE_VERSION) | tr a-z A-Z) -DgenerateBackupPoms=false
+
+.PHONY: release_install
+release_install:
+	echo "Pin the install image to quay.io/strimzi/mcp:$(RELEASE_VERSION)"
+	cd install/strimzi-mcp/base && kustomize edit set image "quay.io/strimzi/mcp:$(RELEASE_VERSION)"
 
 .PHONY: docu_check
 docu_check:
