@@ -53,7 +53,7 @@ wait_for_crd() {
     local elapsed=0
 
     log_info "Waiting for CRD '$crd_name' (timeout: ${timeout}s)..."
-    while [ $elapsed -lt $timeout ]; do
+    while [ $elapsed -lt "$timeout" ]; do
         if kubectl get crd "$crd_name" &>/dev/null; then
             log_success "CRD '$crd_name' available"
             return 0

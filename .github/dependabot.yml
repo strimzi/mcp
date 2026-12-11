@@ -23,6 +23,6 @@ updates:
       day: "monday"
       time: "06:00"
     groups:
-      dependencies:
+      github-actions:
         patterns:
           - "*"

@@ -1,0 +1,52 @@
+name: GitHub Actions Integration
+
+on:
+  # No branch filter: "*" would not match stacked PR bases such as "user/topic"
+  pull_request:
+    paths:
+      - '.github/**'
+      - 'pom.xml'
+      - 'Makefile'
+      - 'Makefile.docker'
+      - 'Makefile.maven'
+      - 'Makefile.os'
+      - 'docker-images/**'
+  push:
+    branches:
+      - "main"
+    paths:
+      - '.github/**'
+      - 'pom.xml'
+      - 'Makefile'
+      - 'Makefile.docker'
+      - 'Makefile.maven'
+      - 'Makefile.os'
+      - 'docker-images/**'
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-github-actions-integration:
+    uses: strimzi/github-actions/.github/workflows/reusable-test-integrations.yml@bb4758d4afacd9c0ff8f426395bbbece41fd142a # v4.0
+    with:
+      repo: ${{ github.repository }}
+      ref: ${{ github.sha }}
+      architecture: "amd64"
+      artifactSuffix: "mcp"
+      buildContainers: true
+      # MCP is not published to Maven Central yet, so skip the Nexus deploy test
+      modules: "none"
+      nexusCheck: "none"
+      javaVersion: "21"
+      helmChartName: "none"
+      # There is no release-artifacts flow yet, so skip the release artifacts test
+      releaseVersion: "none"
+      imagesLocation: "docker-images/mcp/mcp-amd64.tar.gz"
+    secrets: inherit
