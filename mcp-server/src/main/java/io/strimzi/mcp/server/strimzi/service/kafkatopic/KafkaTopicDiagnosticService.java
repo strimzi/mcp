@@ -379,7 +379,7 @@ public class KafkaTopicDiagnosticService extends BaseDiagnosticService {
                 namespace, clusterName, null, CONSUMER_GROUP_LAG,
                 CONSUMER_LAG_RANGE_MINUTES, null, null, null, AggregationLevel.TOPIC.name(),
                 Map.of(TOPIC_LABEL, kafkaTopicName));
-            if (result != null && Boolean.TRUE.equals(result.truncated())) {
+            if (Boolean.TRUE.equals(result.truncated())) {
                 // The per-group sum is computed from the samples that fit under the cap, so it is too low.
                 degraded.add(STEP_CONSUMER_LAG + ": " + TRUNCATED_SUM_REASON);
             } else {

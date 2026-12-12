@@ -4,6 +4,7 @@
  */
 package io.strimzi.mcp.server.strimzi.service.kafkaconnect;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.fabric8.kubernetes.api.model.ConfigMap;
 import io.strimzi.api.ResourceAnnotations;
@@ -217,7 +218,7 @@ public class KafkaConnectorService {
         try {
             return KafkaConnectorResponse.OffsetsInfo.of(configMapName, objectMapper.readValue(
                 configMap.getData().get(OFFSETS_CONFIG_MAP_KEY), DiagnosticHelper.MAP_TYPE_REF));
-        } catch (Exception e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             LOG.debugf("Failed to parse offsets ConfigMap %s/%s: %s",
                 namespace, configMapName, ExceptionUtils.rootCauseMessage(e));
             return KafkaConnectorResponse.OffsetsInfo.unavailable(configMapName,

@@ -4,6 +4,7 @@
  */
 package io.strimzi.mcp.common.util;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.WebApplicationException;
@@ -127,7 +128,7 @@ public final class ExceptionUtils {
         JsonNode root;
         try {
             root = MAPPER.readTree(json);
-        } catch (Exception e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             return null;
         }
         JsonNode error = root.path("error");

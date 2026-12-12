@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+    <!--
+        EI_EXPOSE_REP / EI_EXPOSE_REP2: records keep and return the List and Map they get.
+        The DTOs are immutable response records that are built once, serialized to JSON and dropped;
+        nothing mutates their collections. Copying them (List.copyOf, Map.copyOf) in about 200 records
+        would cost an allocation per field and reject the null values the DTOs use for absent data.
+    -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+        <Package name="~io\.strimzi\.mcp\..*\.dto(\..*)?"/>
+    </Match>
+    <!-- The same kind of records, nested in the classes that read backend responses -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+        <Or>
+            <Class name="~io\.strimzi\.mcp\.loki\.LokiResponse\$.*"/>
+            <Class name="~io\.strimzi\.mcp\.opensearch\.OpenSearchResponse\$.*"/>
+            <Class name="io.strimzi.mcp.common.util.metrics.CommonLabelExtractor$Result"/>
+        </Or>
+    </Match>
+
+    <!--
+        VA_FORMAT_STRING_USES_NEWLINE: the prompt templates are text sent to an LLM over MCP and must
+        use \n on every platform. %n would produce \r\n on Windows.
+    -->
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Package name="io.strimzi.mcp.server.strimzi.prompt"/>
+    </Match>
+
+    <!--
+        NP_BOOLEAN_RETURN_NULL: these methods return a three-state Boolean on purpose. true and false
+        are what the resource or the API says, null means it could not be determined (the setting is
+        absent, or the API probe failed), and the callers report that case as unknown.
+    -->
+    <Match>
+        <Bug pattern="NP_BOOLEAN_RETURN_NULL"/>
+        <Or>
+            <And>
+                <Class name="io.strimzi.mcp.common.service.OpenShiftDetector"/>
+                <Method name="probeOpenShiftApi"/>
+            </And>
+            <And>
+                <Class name="io.strimzi.mcp.server.strimzi.service.kafkabridge.KafkaBridgeService"/>
+                <Method name="extractTlsEnabled"/>
+            </And>
+            <And>
+                <Class name="io.strimzi.mcp.server.strimzi.service.kafkarebalance.KafkaRebalanceService"/>
+                <Method name="extractAutoApproval"/>
+            </And>
+        </Or>
+    </Match>
+
+    <!--
+        NP_LOAD_OF_KNOWN_NULL_VALUE: the readiness response carries the certificate check result as a
+        nullable Boolean, where null means the certificate could not be checked. Passing that null on
+        is the intended result.
+    -->
+    <Match>
+        <Bug pattern="NP_LOAD_OF_KNOWN_NULL_VALUE"/>
+        <Class name="io.strimzi.mcp.server.strimzi.service.draincleaner.DrainCleanerService"/>
+        <Method name="checkReadiness"/>
+    </Match>
+
+    <!--
+        PZLA_PREFER_ZERO_LENGTH_ARRAYS: the version parsers return null for a version they cannot
+        parse, and the callers skip the comparison in that case. An empty array would only replace
+        the null checks with length checks.
+    -->
+    <Match>
+        <Bug pattern="PZLA_PREFER_ZERO_LENGTH_ARRAYS"/>
+        <Class name="io.strimzi.mcp.server.strimzi.service.kafka.UpgradePreflightChecks"/>
+        <Or>
+            <Method name="parseVersion"/>
+            <Method name="parseMetadataVersion"/>
+        </Or>
+    </Match>
+
+    <!--
+        BC_UNCONFIRMED_CAST_OF_RETURN_VALUE: SpotBugs cannot follow the generic types through the
+        nested fabric8 builder chain (SelfSubjectAccessReviewBuilder); the chain is type safe.
+    -->
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST_OF_RETURN_VALUE"/>
+        <Class name="io.strimzi.mcp.common.readiness.KubernetesConnectionReadinessCheck"/>
+    </Match>
+</FindBugsFilter>

@@ -166,7 +166,7 @@ public class KafkaStorageDiagnosticService extends BaseDiagnosticService {
         // Phase 1: PVCs
         KafkaPvcResponse pvcs = gatherPvcs(resolvedNs, name, completed, failed);
         DiagnosticHelper.sendProgress(progress, ++stepIndex, maxSteps,
-            String.format("Found %d PersistentVolumeClaims", pvcs != null ? pvcs.pvcs().size() : 0));
+            String.format("Found %d PersistentVolumeClaims", pvcs.pvcs().size()));
         DiagnosticHelper.checkCancellation(cancellation);
 
         // Phase 1: Pods
@@ -312,7 +312,7 @@ public class KafkaStorageDiagnosticService extends BaseDiagnosticService {
             KafkaMetricsResponse result = metricsService.getKafkaMetrics(
                 ns, name, KafkaMetricCategories.STORAGE, null, sinceMinutes, null, null, null,
                 AggregationLevel.BROKER.name(), null);
-            if (result != null && Boolean.TRUE.equals(result.truncated())) {
+            if (Boolean.TRUE.equals(result.truncated())) {
                 // The per-broker sum is computed from the samples that fit under the cap, so it is too low.
                 degraded.add(STEP_METRICS + ": " + TRUNCATED_SUM_REASON);
             } else {

@@ -410,7 +410,7 @@ public class KafkaClusterDiagnosticService extends BaseDiagnosticService {
                 namespace, clusterName, logParams, problematicPods, pods);
 
             // Escalation: if no errors found, try a broader time window
-            if (result != null && !result.hasErrors()) {
+            if (!result.hasErrors()) {
                 DiagnosticHelper.checkAsyncCancellation(cancelled);
                 result = escalateLogCollection(
                     namespace, clusterName, logParams, problematicPods, pods,
@@ -637,7 +637,7 @@ public class KafkaClusterDiagnosticService extends BaseDiagnosticService {
         KafkaClusterLogsResponse result = collectClusterLogs(
             namespace, clusterName, expandedParams, problematicPods, pods);
 
-        if (result != null && !result.hasErrors()) {
+        if (!result.hasErrors()) {
             DiagnosticHelper.checkAsyncCancellation(cancelled);
             // Still no errors — ask the user if they want to expand further
             result = elicitFurtherExpansion(namespace, clusterName, expandedParams,
