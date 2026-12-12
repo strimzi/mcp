@@ -15,7 +15,10 @@ include::../modules/getting-started/proc-deploying-to-kubernetes.adoc[leveloffse
 
 include::../modules/getting-started/proc-running-as-a-container.adoc[leveloffset=+1]
 
+// Requires the source tree; omitted where a pre-built image is supplied.
+ifndef::SkipBuildDetails[]
 include::../modules/getting-started/proc-building-from-source.adoc[leveloffset=+1]
+endif::SkipBuildDetails[]
 
 include::../modules/getting-started/proc-connecting-an-ai-assistant.adoc[leveloffset=+1]
 

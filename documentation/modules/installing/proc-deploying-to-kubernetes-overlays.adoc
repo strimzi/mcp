@@ -57,14 +57,29 @@ The Route exposes the unauthenticated MCP endpoint to everyone who can reach the
 Put an authenticating proxy in front of it or remove the Route before using it in a shared environment.
 ====
 
-The base manifests use the floating `latest` image tag, which Kubernetes always pulls.
-Release tags pin the tag in `base/kustomization.yaml`.
+The base manifests in the `main` branch use the floating `latest` image tag, which Kubernetes always pulls.
+The release archive and the release tags pin the tag to the release version in `base/kustomization.yaml`.
 
 The *dev-openshift* overlay extends dev with the same Route configuration, for local development on OpenShift (CRC, Red Hat OpenShift Local). It is deployed automatically by `dev-deploy.sh --ocp`.
 
 == Deploying a released version
 
-Install directly from a release tag without cloning the repository.
+Deploy from the release archive (`{ReleaseFile}`), as described in xref:con-downloading-deployment-files-{context}[Downloading the deployment files].
+Run these commands from the `mcp-{ProductVersion}/` directory that the archive extracts into:
+
+[source,bash]
+----
+# Production Kubernetes
+kubectl apply -k install/strimzi-mcp/overlays/prod/
+
+# Production OpenShift
+kubectl apply -k install/strimzi-mcp/overlays/prod-openshift/
+
+# Base (minimal deployment)
+kubectl apply -k install/strimzi-mcp/base/
+----
+
+You can also install directly from a release tag, without downloading the archive.
 Replace `<version>` with a tag from the {GitHubRepo}/releases[releases page] (for example, `{ReleaseExample}`).
 These commands use the names of 0.4.0 and later; earlier releases deploy to the `streamshub-mcp` namespace (see xref:proc-upgrading-from-0-3-installing[]):
 
@@ -110,9 +125,9 @@ curl http://localhost:9000/q/health
 
 To override the image tag or registry:
 
-[source,bash]
+[source,bash,subs="attributes+"]
 ----
 cd install/strimzi-mcp/base
-kustomize edit set image quay.io/strimzi/mcp=my-registry.io/my-org/mcp:1.0.0
+kustomize edit set image {McpImage}=my-registry.io/my-org/mcp:1.0.0
 kubectl apply -k ../overlays/prod/
 ----

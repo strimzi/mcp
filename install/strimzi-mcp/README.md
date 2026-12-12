@@ -102,7 +102,7 @@ The 500m CPU limit in the base is tight for start-up on a loaded node; raise it 
 ## Configuration
 
 The prod overlay references an optional ConfigMap and Secret for environment-based configuration.
-See the [configuration guide](../../documentation/assemblies/assembly-configuring.adoc) for all available settings.
+See the [configuration guide](https://github.com/strimzi/mcp/blob/main/documentation/assemblies/assembly-configuring.adoc) for all available settings.
 
 Example ConfigMap:
 
@@ -176,7 +176,7 @@ QUARKUS_TLS_TRUST_ALL: "true"
 
 The same provider works with OpenSearch -- just point the URL at your OpenSearch endpoint.
 
-See the [configuration guide](../../documentation/assemblies/assembly-configuring.adoc) for field mapping and all available settings.
+See the [configuration guide](https://github.com/strimzi/mcp/blob/main/documentation/assemblies/assembly-configuring.adoc) for field mapping and all available settings.
 
 ## Loki RBAC (OpenShift Logging)
 

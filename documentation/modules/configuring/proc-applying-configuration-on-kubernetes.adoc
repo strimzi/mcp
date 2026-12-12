@@ -60,7 +60,7 @@ kubectl apply -f strimzi-mcp-secrets.yaml
 
 Reference ConfigMap and Secret in the Deployment:
 
-[source,yaml]
+[source,yaml,subs="attributes+"]
 ----
 apiVersion: apps/v1
 kind: Deployment
@@ -72,7 +72,7 @@ spec:
     spec:
       containers:
       - name: strimzi-mcp
-        image: quay.io/strimzi/mcp:latest
+        image: {McpImage}:{McpImageTag}
         # Load all ConfigMap values as environment variables
         envFrom:
         - configMapRef:

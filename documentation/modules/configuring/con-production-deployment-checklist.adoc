@@ -62,13 +62,13 @@ Put an authenticating front (for example an OAuth proxy) in front of the Route, 
 
 When upgrading an existing deployment across the 0.3.0 boundary, apply the new manifests and the new image together: the updated probes target the `management` container port (9000), which only the new image opens, and the new image no longer serves `/q/*` on the `http` port (8080), so a mixed state — old image with new manifests, or new image with old probes — never becomes ready.
 
-The base manifests reference `quay.io/strimzi/mcp:latest`, which Kubernetes pulls on every pod start.
-Release tags set the image tag to the release version in `base/kustomization.yaml`; when deploying from a clone, pin the tag yourself:
+The base manifests in the `main` branch reference `{McpImage}:latest`, which Kubernetes pulls on every pod start.
+The release archive (`{ReleaseFile}`) and the release tags set the image tag to the release version in `base/kustomization.yaml`; when deploying from a clone of `main`, pin the tag yourself:
 
-[source,bash]
+[source,bash,subs="attributes+"]
 ----
 cd install/strimzi-mcp/base
-kustomize edit set image quay.io/strimzi/mcp=quay.io/strimzi/mcp:<version>
+kustomize edit set image {McpImage}={McpImage}:<version>
 ----
 
 == Metrics provider permissions

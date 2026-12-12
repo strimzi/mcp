@@ -14,5 +14,16 @@
 :KafkaVersion: 4.2.0
 :StrimziApiVersion: 1.3.1
 // Example release tag for doc examples only.
-:ReleaseExample: v0.4.0
+:ReleaseExample: 0.4.0
 :GitHubRepo: https://github.com/strimzi/mcp
+
+// Release archive and container image. ProductVersion is the Maven project version, passed in by the
+// docs build. Override these to point the docs at another release archive or image registry.
+:ReleaseDownload: {GitHubRepo}/releases[GitHub releases page^]
+:ReleaseFile: mcp-{ProductVersion}.tar.gz
+:McpImageRegistry: quay.io
+:McpImage: {McpImageRegistry}/strimzi/mcp
+:McpImageTag: latest
+
+// Content that needs a source checkout and a Maven build is wrapped in ifndef::SkipBuildDetails[].
+// A distribution that ships a pre-built image drops it with -Ddocs.skipBuildDetails=true.

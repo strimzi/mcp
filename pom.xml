@@ -32,6 +32,8 @@
         <checkstyle.version>14.4.0</checkstyle.version>
         <jacoco.version>0.8.16</jacoco.version>
         <asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
+        <!-- true drops the documentation that needs a source checkout and a Maven build -->
+        <docs.skipBuildDetails>false</docs.skipBuildDetails>
         <maven.spotbugs.version>4.10.5.0</maven.spotbugs.version>
         <spotbugs.version>4.10.5</spotbugs.version>
     </properties>
@@ -280,6 +282,8 @@
                                 <toc>left</toc>
                                 <icons>font</icons>
                                 <sectanchors>true</sectanchors>
+                                <ProductVersion>${project.version}</ProductVersion>
+                                <SkipBuildDetails>${docs.skipBuildDetails}</SkipBuildDetails>
                             </attributes>
                         </configuration>
                         <executions>
