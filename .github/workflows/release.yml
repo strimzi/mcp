@@ -44,6 +44,7 @@ jobs:
       actions: read
     steps:
       - name: Validate version
+        id: version
         env:
           RELEASE_VERSION: ${{ inputs.releaseVersion }}
         run: |
@@ -51,6 +52,7 @@ jobs:
             echo "::error::Release version '$RELEASE_VERSION' must look like 0.1.0 or 0.1.0-rc1"
             exit 1
           fi
+          echo "gaVersion=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +72,19 @@ jobs:
 
       - name: Untar MCP binaries
         run: tar -xf binaries-mcp.tar && rm binaries-mcp.tar
+
+      # The source build has to come from the release branch prepared for the GA version (also for an
+      # RC), not from main, a snapshot or another release. Every other job needs this one, so nothing
+      # is pushed when it fails.
+      - name: Check the version of the source build
+        env:
+          GA_VERSION: ${{ steps.version.outputs.gaVersion }}
+        run: |
+          built_version=$(sed -n 's/^version=//p' mcp-server/target/maven-archiver/pom.properties 2>/dev/null || true)
+          if [ "$built_version" != "$GA_VERSION" ]; then
+            echo "::error::The source build is version '${built_version:-unknown}', expected ${GA_VERSION}. Use a Build run of the release branch with ${GA_VERSION} set (make release_maven release_version)."
+            exit 1
+          fi
 
       - uses: strimzi/github-actions/.github/actions/build/release-artifacts@bb4758d4afacd9c0ff8f426395bbbece41fd142a # v4.0
         with:
