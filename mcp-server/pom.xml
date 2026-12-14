@@ -70,6 +70,22 @@
             <artifactId>kubernetes-server-mock</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Used directly by the tests -->
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -77,6 +93,35 @@
             <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <configuration>
+                    <ignoredUnusedDeclaredDependencies>
+                        <!-- Quarkus extension: serves the MCP endpoint over HTTP -->
+                        <ignoredUnusedDeclaredDependency>io.quarkiverse.mcp:quarkus-mcp-server-http</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: validates the tool arguments -->
+                        <ignoredUnusedDeclaredDependency>io.quarkiverse.mcp:quarkus-mcp-server-hibernate-validator</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: creates the spans of the @WithSpan annotations -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-opentelemetry</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: serves the metrics on /q/metrics -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-micrometer-registry-prometheus</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: runs the @Scheduled methods -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-scheduler</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: makes @InjectMock work in the tests -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-junit-mockito</ignoredUnusedDeclaredDependency>
+                        <!-- Log providers are CDI beans selected at runtime by configuration, never referenced in code -->
+                        <ignoredUnusedDeclaredDependency>io.strimzi.mcp:loki-log-provider</ignoredUnusedDeclaredDependency>
+                        <ignoredUnusedDeclaredDependency>io.strimzi.mcp:opensearch-log-provider</ignoredUnusedDeclaredDependency>
+                    </ignoredUnusedDeclaredDependencies>
+                    <ignoredNonTestScopedDependencies>
+                        <!-- Only the tests use it directly; the application needs it at runtime through quarkus-jackson, so it cannot be test scoped -->
+                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.datatype:jackson-datatype-jsr310</ignoredNonTestScopedDependency>
+                        <!-- Only the tests use it directly; Quarkus needs it at runtime, so it cannot be test scoped -->
+                        <ignoredNonTestScopedDependency>io.vertx:vertx-core</ignoredNonTestScopedDependency>
+                    </ignoredNonTestScopedDependencies>
+                </configuration>
             </plugin>
         </plugins>
     </build>

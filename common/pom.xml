@@ -61,6 +61,26 @@
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <configuration>
+                    <ignoredUnusedDeclaredDependencies>
+                        <!-- Quarkus extension: produces the KubernetesClient bean injected by the services -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-kubernetes-client</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: registers the readiness checks and serves /q/health -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-smallrye-health</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: makes @InjectMock work in the tests -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-junit-mockito</ignoredUnusedDeclaredDependency>
+                    </ignoredUnusedDeclaredDependencies>
+                    <ignoredNonTestScopedDependencies>
+                        <!-- Only the tests use it directly; the application needs it at runtime through quarkus-jackson, so it cannot be test scoped -->
+                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.datatype:jackson-datatype-jsr310</ignoredNonTestScopedDependency>
+                        <!-- Only the tests use it directly; the Kubernetes client needs it at runtime, so it cannot be test scoped -->
+                        <ignoredNonTestScopedDependency>io.fabric8:kubernetes-model-storageclass</ignoredNonTestScopedDependency>
+                    </ignoredNonTestScopedDependencies>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

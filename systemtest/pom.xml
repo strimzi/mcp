@@ -41,13 +41,20 @@
         <!-- kubetest4j -->
         <dependency>
             <groupId>io.skodjob.kubetest4j</groupId>
+            <artifactId>kubetest4j</artifactId>
+            <version>${kubetest4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.skodjob.kubetest4j</groupId>
             <artifactId>junit-extension</artifactId>
             <version>${kubetest4j.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.skodjob.kubetest4j</groupId>
             <artifactId>kubernetes-resources</artifactId>
             <version>${kubetest4j.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- MCP client (compile scope — used in main support classes, not just tests) -->
@@ -77,16 +84,16 @@
         </dependency>
 
         <!-- strimzi test-clients builders -->
-        <dependency>
-            <groupId>io.strimzi.test-clients</groupId>
-            <artifactId>builders</artifactId>
-            <version>${strimzi.test-clients.version}</version>
-        </dependency>
 
         <!-- Allure reporting -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-jupiter</artifactId>
+            <version>${allure.junit.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-java-commons</artifactId>
             <version>${allure.junit.version}</version>
         </dependency>
 
@@ -110,6 +117,15 @@
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-slf4j2-impl</artifactId>
             <version>${log4j.version}</version>
+        </dependency>
+        <!-- Used directly by the support classes -->
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
         </dependency>
     </dependencies>
 
@@ -140,6 +156,31 @@
                 <configuration>
                     <reportVersion>${allure.report.version}</reportVersion>
                     <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <configuration>
+                    <ignoredUnusedDeclaredDependencies>
+                        <!-- kubetest4j uses the OpenShift client classes at runtime on OpenShift but does not depend on them -->
+                        <ignoredUnusedDeclaredDependency>io.fabric8:openshift-client</ignoredUnusedDeclaredDependency>
+                        <!-- JUnit extension registered through the ServiceLoader -->
+                        <ignoredUnusedDeclaredDependency>io.qameta.allure:allure-jupiter</ignoredUnusedDeclaredDependency>
+                        <!-- Logging backend of the system tests, configured by log4j2.properties -->
+                        <ignoredUnusedDeclaredDependency>org.apache.logging.log4j:log4j-api</ignoredUnusedDeclaredDependency>
+                        <ignoredUnusedDeclaredDependency>org.apache.logging.log4j:log4j-core</ignoredUnusedDeclaredDependency>
+                        <ignoredUnusedDeclaredDependency>org.apache.logging.log4j:log4j-slf4j2-impl</ignoredUnusedDeclaredDependency>
+                    </ignoredUnusedDeclaredDependencies>
+                    <ignoredNonTestScopedDependencies>
+                        <!-- The whole module is test code: these come with the compile-scoped MCP test client and
+                             kubetest4j, which the support classes need, and only the tests use them directly -->
+                        <ignoredNonTestScopedDependency>io.quarkiverse.mcp:quarkus-mcp-server-core</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.core:jackson-core</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.core:jackson-databind</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>org.junit.jupiter:junit-jupiter-api</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>io.vertx:vertx-core</ignoredNonTestScopedDependency>
+                    </ignoredNonTestScopedDependencies>
                 </configuration>
             </plugin>
         </plugins>

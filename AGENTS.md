@@ -79,6 +79,12 @@ Checkstyle runs during compile phase. Fix all violations before committing.
 SpotBugs is not bound to a phase: `make spotbugs` runs `spotbugs:check` (skipped in `systemtest`). Fix findings in code;
 exclude only in `.spotbugs/spotbugs-exclude.xml`, narrowed to the class or method, with a comment that says why.
 
+`maven-dependency-plugin:analyze-only` runs in every `verify` with `failOnWarning`. APIs that come with Quarkus (the
+groups in the root `ignoredUsedUndeclaredDependencies`, such as `jakarta.*`, Jackson, fabric8, JUnit and Mockito) are used
+through the extensions and not declared again; declare any other library the code uses directly, with `test` scope when
+only tests use it. List a declared dependency the analysis cannot see (Quarkus extensions, runtime-only providers) by
+name in the module's `ignoredUnusedDeclaredDependencies`, with the reason. No wildcards there.
+
 ## Architecture
 
 Each module follows the package layout `config/`, `dto/`, `service/`, `util/` (plus `tool/`, `prompt/`,
