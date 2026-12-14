@@ -37,6 +37,17 @@ jobs:
         with:
           mainJavaBuild: true
           artifactSuffix: "mcp"
+        env:
+          # The coverage profile adds the JaCoCo agent and reports to the test run
+          MVN_ARGS: '-B -Pcoverage'
+
+      - name: Upload test coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: ./**/target/site/jacoco/jacoco.xml
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
 
   build-containers:
     needs:
