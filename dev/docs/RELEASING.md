@@ -58,7 +58,7 @@ For any release - major, minor or patch - prepare the release branch:
    ```
    Always use the GA version here (e.g. `0.4.0`), not the RC version (e.g. `0.4.0-rc1`).
    `release_maven` sets the version of all `pom.xml` files and `release_version` sets `newTag` in `install/strimzi-mcp/base/kustomization.yaml`.
-   Do not run the whole `make release` here: it also builds the release archive, which needs the binaries and is the job of the release workflow.
+   Do not run the whole `make release` here: it also packages the release archive, which needs the binaries and is the job of the release workflow.
 3. Review and commit the changes (the `pom.xml` files, `install/strimzi-mcp/base/kustomization.yaml` and `CHANGELOG.md`), and push them to the release branch.
 
 Every push to the release branch starts the Build workflow and the E2E Tests workflow.
@@ -73,7 +73,7 @@ Note the Run ID of the Build workflow from the URL (e.g. `https://github.com/str
 Then run the [Release workflow](https://github.com/strimzi/mcp/actions/workflows/release.yml) manually from the GitHub Actions UI:
 
 * Select the release branch (e.g. `release-0.4.x`) in the `Use workflow from` field.
-  The workflow refuses to run from any branch that does not start with `release-`.
+  The workflow does nothing on a branch that does not start with `release-`: all its jobs are skipped.
 * **Release version** (`releaseVersion`): e.g. `0.4.0` for GA or `0.4.0-rc1` for an RC.
 * **GitHub Actions Run ID of the source build** (`sourceBuildRunId`): the Run ID noted above.
   For a GA release, use the Run ID used for the last RC, since there should be no changes after it.
