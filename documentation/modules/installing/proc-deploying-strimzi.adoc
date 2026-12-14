@@ -4,9 +4,20 @@
 [id='proc-deploying-strimzi-{context}']
 = Deploying Strimzi
 
-If you do not have Strimzi deployed, follow these steps.
+The {StrimziMcp} needs a Kafka cluster managed by Strimzi.
+To install Strimzi in production, follow the https://strimzi.io/docs/operators/latest/deploying[Strimzi deployment documentation],
+or the https://strimzi.io/quickstarts/[Strimzi quickstarts] for a first try.
 
-== Using the setup script (recommended)
+For a test or demo cluster, the {StrimziMcp} repository provides scripts and manifests that deploy Strimzi with a sample Kafka cluster.
+They are not part of the release archive, so the following steps need a clone of the repository:
+
+[source,bash]
+----
+git clone https://github.com/strimzi/mcp.git
+cd mcp
+----
+
+== Using the setup script
 
 The setup script automates the entire deployment process.
 Run this from the repository root:
@@ -59,7 +70,7 @@ On OpenShift, add the `--ocp` flag to use Route listeners instead of NodePort:
 
 == Manual deployment
 
-If you prefer to deploy manually:
+If you prefer to deploy manually, run this from the repository root:
 
 [source,bash]
 ----

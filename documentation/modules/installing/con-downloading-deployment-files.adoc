@@ -39,5 +39,5 @@ To check that the archive was built by the {StrimziMcp} release workflow, verify
 
 [source,bash,subs="attributes+"]
 ----
-gh attestation verify {ReleaseFile} --repo strimzi/mcp
+gh attestation verify {ReleaseFile} --repo strimzi/mcp --signer-repo strimzi/github-actions
 ----
