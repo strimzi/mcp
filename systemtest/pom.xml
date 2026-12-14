@@ -14,7 +14,6 @@
 
     <properties>
         <kubetest4j.version>1.4.0</kubetest4j.version>
-        <strimzi.test-clients.version>0.15.0</strimzi.test-clients.version>
         <allure.junit.version>3.1.1</allure.junit.version>
         <allure.report.version>2.39.0</allure.report.version>
         <allure.maven.version>3.1.0</allure.maven.version>
@@ -71,7 +70,7 @@
             </exclusions>
         </dependency>
 
-        <!-- OpenShift client (for Route creation) -->
+        <!-- OpenShift client implementation, used by kubetest4j on OpenShift -->
         <dependency>
             <groupId>io.fabric8</groupId>
             <artifactId>openshift-client</artifactId>
@@ -82,8 +81,6 @@
             <groupId>io.strimzi</groupId>
             <artifactId>api</artifactId>
         </dependency>
-
-        <!-- strimzi test-clients builders -->
 
         <!-- Allure reporting -->
         <dependency>
@@ -163,7 +160,7 @@
                 <artifactId>maven-dependency-plugin</artifactId>
                 <configuration>
                     <ignoredUnusedDeclaredDependencies>
-                        <!-- kubetest4j uses the OpenShift client classes at runtime on OpenShift but does not depend on them -->
+                        <!-- kubetest4j adapts its client to OpenShiftClient, whose implementation is here; the code only uses the OpenShift model -->
                         <ignoredUnusedDeclaredDependency>io.fabric8:openshift-client</ignoredUnusedDeclaredDependency>
                         <!-- JUnit extension registered through the ServiceLoader -->
                         <ignoredUnusedDeclaredDependency>io.qameta.allure:allure-jupiter</ignoredUnusedDeclaredDependency>

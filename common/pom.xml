@@ -76,7 +76,7 @@
                     <ignoredNonTestScopedDependencies>
                         <!-- Only the tests use it directly; the application needs it at runtime through quarkus-jackson, so it cannot be test scoped -->
                         <ignoredNonTestScopedDependency>com.fasterxml.jackson.datatype:jackson-datatype-jsr310</ignoredNonTestScopedDependency>
-                        <!-- Only the tests use it directly; the Kubernetes client needs it at runtime, so it cannot be test scoped -->
+                        <!-- Comes with the Kubernetes client at compile scope; only the tests import it -->
                         <ignoredNonTestScopedDependency>io.fabric8:kubernetes-model-storageclass</ignoredNonTestScopedDependency>
                     </ignoredNonTestScopedDependencies>
                 </configuration>
