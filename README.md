@@ -64,6 +64,20 @@ For more details:
 - [Fabric8 Kubernetes Client](https://github.com/fabric8io/kubernetes-client) -- Kubernetes API access
 - [Quarkus MCP Server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html) -- MCP protocol implementation
 
+## Getting help
+
+- [Strimzi Users mailing list](https://lists.cncf.io/g/cncf-strimzi-users/topics)
+- [#strimzi channel on CNCF Slack](https://slack.cncf.io/)
+- [Strimzi GitHub Discussions](https://github.com/strimzi/strimzi-kafka-operator/discussions)
+
+## Contributing
+
+You can contribute by raising issues, opening pull requests, improving the documentation, or talking about the project.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and the [Join Us](https://strimzi.io/join-us/) page for more ways to get involved.
+To get in touch first, use the [Strimzi Dev mailing list](https://lists.cncf.io/g/cncf-strimzi-dev/topics) or the [#strimzi channel on CNCF Slack](https://slack.cncf.io/).
+
+The project follows the Strimzi [governance](GOVERNANCE.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [AI contribution policy](https://github.com/strimzi/governance/blob/main/AI_POLICY.md).
+
 ## Security
 
 To report a vulnerability, follow the organisation-wide [security policy](https://github.com/strimzi/.github/blob/main/SECURITY.md).

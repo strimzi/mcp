@@ -53,6 +53,19 @@ streaming platforms. Java 21, Quarkus 3.x, Strimzi API 1.3.x, Fabric8 Kubernetes
 
 Documentation updates are mandatory and must be completed before the task is considered done.
 
+## Contributing
+
+- **Commit sign-off (DCO)** (required on all commits): always use `git commit -s`.
+- **Opening issues**: use the [Strimzi issue templates](https://github.com/strimzi/.github/tree/main/.github/ISSUE_TEMPLATE) and apply the labels they suggest.
+- **Pull request prerequisites**:
+  - Do NOT open a pull request for an issue labelled `needs-triage`, or `needs-proposal` unless the proposal is merged in [strimzi/proposals](https://github.com/strimzi/proposals).
+  - Comment on the issue and wait to be assigned before you start. Check for open pull requests referencing the same issue first.
+  - Use the [Strimzi pull request template](https://github.com/strimzi/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+- **AI use**: follow the [Strimzi AI Contribution Policy](https://github.com/strimzi/governance/blob/main/AI_POLICY.md).
+  - Review, understand and verify all AI-assisted changes yourself; you must be able to explain them to reviewers.
+  - Disclose AI use in the PR description. Do NOT list AI tools in `Signed-off-by`, `Co-authored-by`, `Assisted-by`, `Co-developed-by` or similar trailers.
+  - Do NOT use AI for `good-start` issues, to respond directly to review comments, or to post reviews on project PRs. Keep PRs focused.
+
 ## Modules
 
 - **`common`** (`io.strimzi.mcp:common`) - Generic Kubernetes helpers, DTOs, MCP framework utilities shared across modules

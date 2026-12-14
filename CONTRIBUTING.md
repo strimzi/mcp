@@ -1,23 +1,23 @@
 # Contributing
 
-Contributions are welcome.
+The MCP servers follow the contribution process of the Strimzi project:
+
+- [Contributing guide](https://github.com/strimzi/.github/blob/main/CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md) and [governance](GOVERNANCE.md)
+- [AI contribution policy](https://github.com/strimzi/governance/blob/main/AI_POLICY.md): disclose AI use in the pull request description, never in commit trailers
+
+Issues and pull requests use the [Strimzi templates](https://github.com/strimzi/.github/tree/main/.github).
+Comment on an issue and wait to be assigned before you open a pull request for it.
 
 ## Getting started
 
-1. Fork the repository and create a feature branch
+1. Fork the repository and create a branch
 2. Make your changes following the code style and patterns in [AGENTS.md](AGENTS.md)
 3. Write tests for new functionality
 4. Run `./mvnw compile` to verify checkstyle compliance
 5. Run `./mvnw test` to ensure all tests pass
-6. Open a pull request
-
-## Branch naming
-
-Use descriptive branch names:
-
-- `feature/add-kafka-metrics-tool`
-- `fix/namespace-discovery-bug`
-- `docs/update-installation-guide`
+6. Sign off every commit (`git commit -s`), as required by the [Developer Certificate of Origin](https://developercertificate.org/)
+7. Open a pull request
 
 ## Build and test
 
@@ -101,19 +101,6 @@ live in [`.agents/skills/`](.agents/skills/). These are consumed by multiple too
 - **Windsurf**: `.windsurfrules`
 
 When adding a new skill, see [`.agents/README.md`](.agents/README.md) for instructions.
-
-## Pull request guidelines
-
-Before submitting:
-
-- [ ] All tests pass (`./mvnw test`)
-- [ ] Checkstyle passes (`./mvnw compile`)
-- [ ] Code is documented (Javadoc on public APIs)
-- [ ] Changes are covered by tests
-- [ ] User documentation updated if applicable (see `documentation/`)
-- [ ] Commit messages are clear and descriptive
-
-Provide a clear PR description with a summary of changes, testing performed, and any related issues.
 
 ## License
 
