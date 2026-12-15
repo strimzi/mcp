@@ -28,9 +28,10 @@
             <artifactId>quarkus-junit</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- The tests use plain Mockito, not the Quarkus Mockito integration -->
         <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit-mockito</artifactId>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -40,6 +41,22 @@
             <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <configuration>
+                    <ignoredUnusedDeclaredDependencies>
+                        <!-- Quarkus extension: implements the OpenSearch REST client and its JSON mapping -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-rest-client-jackson</ignoredUnusedDeclaredDependency>
+                        <!-- Quarkus extension: validates the configuration at startup -->
+                        <ignoredUnusedDeclaredDependency>io.quarkus:quarkus-hibernate-validator</ignoredUnusedDeclaredDependency>
+                    </ignoredUnusedDeclaredDependencies>
+                    <ignoredNonTestScopedDependencies>
+                        <!-- Only the tests use it directly; the configuration validation needs it at runtime, so it cannot be test scoped -->
+                        <ignoredNonTestScopedDependency>jakarta.validation:jakarta.validation-api</ignoredNonTestScopedDependency>
+                    </ignoredNonTestScopedDependencies>
+                </configuration>
             </plugin>
         </plugins>
     </build>

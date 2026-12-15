@@ -36,6 +36,7 @@
         <docs.skipBuildDetails>false</docs.skipBuildDetails>
         <maven.spotbugs.version>4.10.5.0</maven.spotbugs.version>
         <spotbugs.version>4.10.5</spotbugs.version>
+        <maven.dependency.version>3.9.0</maven.dependency.version>
     </properties>
 
     <dependencyManagement>
@@ -208,6 +209,41 @@
                         <excludeFilterFile>${maven.multiModuleProjectDirectory}/.spotbugs/spotbugs-exclude.xml</excludeFilterFile>
                     </configuration>
                 </plugin>
+                <!-- Fails the build on used but undeclared, unused declared and wrongly scoped dependencies.
+                     Each module lists the dependencies to ignore by name, each with the reason. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven.dependency.version}</version>
+                    <configuration>
+                        <failOnWarning>true</failOnWarning>
+                        <ignoredUsedUndeclaredDependencies>
+                            <!-- Quarkus extensions and the Quarkus BOM provide these APIs; the code uses them through the extensions it declares, so they are not declared again in every module -->
+                            <ignoredUsedUndeclaredDependency>io.quarkus:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>io.quarkiverse.mcp:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>jakarta.*:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>org.eclipse.microprofile.*:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>io.smallrye.*:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>org.jboss.logging:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>io.vertx:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>com.fasterxml.jackson.*:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>io.fabric8:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>org.hibernate.validator:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>io.opentelemetry.*:*</ignoredUsedUndeclaredDependency>
+                            <!-- JUnit and Mockito come with quarkus-junit and quarkus-junit-mockito -->
+                            <ignoredUsedUndeclaredDependency>org.junit.jupiter:*</ignoredUsedUndeclaredDependency>
+                            <ignoredUsedUndeclaredDependency>org.mockito:*</ignoredUsedUndeclaredDependency>
+                        </ignoredUsedUndeclaredDependencies>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <id>analyze</id>
+                            <goals>
+                                <goal>analyze-only</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
@@ -218,6 +254,10 @@
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
             </plugin>
         </plugins>
     </build>
