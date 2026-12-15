@@ -92,12 +92,11 @@ jobs:
         password: ${{ secrets.IMAGE_REPO_PASSWORD }}
 
     - name: Build and push container image
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
       run: |
-        ./mvnw package -DskipTests \
-          -Dquarkus.container-image.build=true \
-          -Dquarkus.container-image.push=true \
-          -Dquarkus.container-image.registry=${{ env.REGISTRY }} \
-          -Dquarkus.container-image.group=${{ env.IMAGE_GROUP }}
+        MVN_ARGS="-B -DskipTests" make java_install docker_build
+        DOCKER_REGISTRY="$REGISTRY" DOCKER_ORG="$IMAGE_GROUP" DOCKER_TAG="$VERSION" make docker_tag docker_push
 
     - name: Create and push tag
       if: steps.tagcheck.outputs.exists == 'false'

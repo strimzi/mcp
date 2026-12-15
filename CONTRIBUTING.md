@@ -57,9 +57,8 @@ Build the container image and deploy to a local cluster:
 
 ```bash
 # Build the image
-./mvnw package -pl mcp-server -am -DskipTests \
-  -Dquarkus.container-image.build=true \
-  -Dquarkus.container-image.tag=dev
+make java_install docker_build
+docker tag strimzi/mcp:latest quay.io/strimzi/mcp:dev   # with Podman: DOCKER_CMD=podman, image is localhost/strimzi/mcp:latest
 
 # Deploy (with Kind, Minikube, k3d image loading, or OpenShift)
 ./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --kind
@@ -72,13 +71,8 @@ Build the container image and deploy to a local cluster:
 ./dev/scripts/dev-deploy.sh quay.io/strimzi/mcp:dev --ocp --loki --prometheus --sensitive
 
 # Or build and push to a custom registry, then deploy
-./mvnw package -pl mcp-server -am -DskipTests \
-  -Dquarkus.container-image.build=true \
-  -Dquarkus.container-image.push=true \
-  -Dquarkus.container-image.registry=quay.io \
-  -Dquarkus.container-image.group=your-user \
-  -Dquarkus.container-image.name=mcp \
-  -Dquarkus.container-image.tag=test
+make java_install docker_build
+DOCKER_REGISTRY=quay.io DOCKER_ORG=your-user DOCKER_TAG=test make docker_tag docker_push
 
 ./dev/scripts/dev-deploy.sh quay.io/your-user/mcp:test
 ```

@@ -59,10 +59,8 @@ jobs:
 
     - name: Build MCP image and load into kind
       run: |
-        ./mvnw package -pl common,metrics-prometheus-provider,loki-log-provider,opensearch-log-provider,mcp-server \
-          -DskipTests \
-          -Dquarkus.container-image.build=true \
-          -Dquarkus.container-image.tag=test
+        MVN_ARGS="-B -DskipTests" make java_install docker_build
+        docker tag strimzi/mcp:latest quay.io/strimzi/mcp:test
         kind load docker-image quay.io/strimzi/mcp:test --name kind-cluster
 
     - name: Build Connect image and load into kind

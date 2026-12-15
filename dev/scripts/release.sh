@@ -67,7 +67,7 @@ echo "==> Setting version to $RELEASE_VERSION"
 (cd install/strimzi-mcp/base && kustomize edit set image "quay.io/strimzi/mcp:${RELEASE_VERSION}")
 
 echo "==> Verifying build compiles"
-./mvnw package -DskipTests -Dquarkus.container-image.build=false -q
+./mvnw package -DskipTests -q
 
 # Final releases only: turn the "Unreleased" changelog section into the release section.
 if [[ "$RELEASE_VERSION" != *-* ]] && grep -q '^## \[Unreleased\]$' CHANGELOG.md; then

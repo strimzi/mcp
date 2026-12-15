@@ -47,3 +47,8 @@ nb-configuration.xml
 # Superpowers working artifacts (not shipped)
 docs/superpowers/
 .superpowers/
+
+# Container image build
+docker-images/*/tmp/
+docker-images/*/*.tar.gz
+sbom/

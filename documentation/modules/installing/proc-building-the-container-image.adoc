@@ -8,16 +8,13 @@ Build and push the container image to your registry:
 
 [source,bash]
 ----
-cd mcp-server
+# Build the Maven artifacts and the container image
+make java_install docker_build
 
-# Build and push to your registry
-../mvnw clean package -DskipTests \
-  -Dquarkus.container-image.build=true \
-  -Dquarkus.container-image.push=true \
-  -Dquarkus.container-image.registry=quay.io \
-  -Dquarkus.container-image.group=your-org \
-  -Dquarkus.container-image.name=mcp \
-  -Dquarkus.container-image.tag=latest
+# Tag and push to your registry
+DOCKER_REGISTRY=quay.io DOCKER_ORG=your-org DOCKER_TAG=latest make docker_tag docker_push
 ----
+
+Set `DOCKER_CMD=podman` to build with Podman instead of Docker.
 
 The default image location is `quay.io/strimzi/mcp:latest`.
