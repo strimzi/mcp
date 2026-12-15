@@ -53,6 +53,23 @@ streaming platforms. Java 21, Quarkus 3.x, Strimzi API 1.3.x, Fabric8 Kubernetes
 
 Documentation updates are mandatory and must be completed before the task is considered done.
 
+## Contributing
+
+- **Commit sign-off (DCO)**: All commits MUST be signed off by the contributor using `git commit -s`. To fix a missing sign-off on your last commit, use `git commit --amend -s`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Opening issues**:
+  - You MUST use the appropriate [issue template](https://github.com/strimzi/.github/tree/main/.github/ISSUE_TEMPLATE) and follow every section. Do NOT skip or ignore template sections.
+  - You MUST apply the labels suggested by the template. Do NOT open an issue without the appropriate labels.
+- **Pull request prerequisites**:
+  - Do NOT open a PR for an issue labeled `needs-triage`. Wait until triage is complete and the label is removed.
+  - Do NOT open a PR for an issue labeled `needs-proposal` unless the corresponding proposal has been accepted and merged in [strimzi/proposals](https://github.com/strimzi/proposals). A proposal that is open or under review is not sufficient.
+  - Do NOT open a PR without first commenting on the corresponding issue to signal your intent to work on it and waiting for a maintainer to assign it to you.
+  - Before starting work, check for open PRs referencing the same issue. Do NOT open a duplicate PR.
+  - You MUST use the dedicated [pull request template](https://github.com/strimzi/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+- **AI use**: You MUST follow the [Strimzi AI Contribution Policy](https://github.com/strimzi/governance/blob/main/AI_POLICY.md).
+  - Review, understand, and verify all AI-assisted changes yourself. You are responsible for the contribution and must be able to explain it to reviewers.
+  - Disclose AI use in the PR description, not in commit trailers. Do NOT list AI tools in `Signed-off-by`, `Co-authored-by`, `Assisted-by`, `Co-developed-by`, or similar trailers.
+  - Do NOT use AI to complete `good-start` issues, respond directly to review comments, or post automated reviews on project PRs. Keep PRs focused and do not submit many AI-generated PRs in rapid succession.
+
 ## Modules
 
 - **`common`** (`io.strimzi.mcp:common`) - Generic Kubernetes helpers, DTOs, MCP framework utilities shared across modules

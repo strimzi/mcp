@@ -5,7 +5,7 @@ Java 21, Quarkus 3.x.
 
 ## References
 
-- **Architecture and conventions**: [AGENTS.md](../AGENTS.md)
+- **Architecture, conventions and contribution rules** (DCO sign-off, Strimzi AI policy): [AGENTS.md](../AGENTS.md)
 - **Shared coding skills**: [.agents/skills/](../.agents/skills/)
   - `code-review.md` -- PR review checklist
   - `test-coverage-check.md` -- test coverage analysis
