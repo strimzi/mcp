@@ -67,7 +67,7 @@ public class OperatorSelector {
      * @return an unmodifiable, ordered map of label keys to values
      */
     public Map<String, String> labels() {
-        return labels;
+        return Collections.unmodifiableMap(labels);
     }
 
     /**

@@ -68,12 +68,16 @@ Documentation updates are mandatory and must be completed before the task is con
 ./mvnw compile                      # compile all modules + checkstyle
 ./mvnw test                         # unit tests (no live cluster needed)
 ./mvnw verify -Pcoverage            # tests with JaCoCo coverage (reports in target/site/jacoco/)
+make spotbugs                       # SpotBugs on compiled classes (run after compile/install; CI runs it after the build)
 ./mvnw quarkus:dev -pl mcp-server   # dev mode on http://localhost:8080/mcp
 ```
 
 `/q/health` and `/q/metrics` are on the Quarkus management interface (port 9000, 9001 in tests; `quarkus.management.enabled`, build time), not on the MCP port. In `@QuarkusTest`, use `@TestHTTPResource(value = "/metrics", management = true)` (the `/q` root is added for you).
 
 Checkstyle runs during compile phase. Fix all violations before committing.
+
+SpotBugs is not bound to a phase: `make spotbugs` runs `spotbugs:check` (skipped in `systemtest`). Fix findings in code;
+exclude only in `.spotbugs/spotbugs-exclude.xml`, narrowed to the class or method, with a comment that says why.
 
 ## Architecture
 

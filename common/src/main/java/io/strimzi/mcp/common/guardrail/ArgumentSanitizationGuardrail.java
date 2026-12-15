@@ -4,6 +4,7 @@
  */
 package io.strimzi.mcp.common.guardrail;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkiverse.mcp.server.ExecutionModel;
@@ -55,7 +56,7 @@ public class ArgumentSanitizationGuardrail implements ToolInputGuardrail {
             if (modified) {
                 ctx.setArguments(new JsonObject(mapper.writeValueAsString(tree)));
             }
-        } catch (Exception e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             // Arguments provided by the framework are already valid JSON, so a round-trip failure
             // is not expected; leave them unchanged rather than failing the tool call.
             LOG.warnf("Could not sanitize tool arguments: %s", e.getMessage());

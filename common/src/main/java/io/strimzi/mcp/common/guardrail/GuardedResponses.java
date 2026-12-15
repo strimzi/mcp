@@ -102,7 +102,7 @@ public final class GuardedResponses {
                 }
             }
 
-        } catch (Exception e) {
+        } catch (JsonProcessingException | RuntimeException e) {
             LOG.warnf("Failed to apply guardrail mutation for tool '%s': %s",
                 ctx.getTool() != null ? ctx.getTool().name() : "unknown",
                 e.getMessage());

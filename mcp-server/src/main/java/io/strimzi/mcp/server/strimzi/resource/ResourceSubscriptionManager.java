@@ -105,7 +105,7 @@ public class ResourceSubscriptionManager implements Closeable {
     ResourceJson resourceJson;
 
     @ConfigProperty(name = "mcp.resource-watches.enabled", defaultValue = "false")
-    boolean watchesEnabled;
+    volatile boolean watchesEnabled;
 
     private final List<Watch> activeWatches = new CopyOnWriteArrayList<>();
     private final Map<String, String> lastKnownState = new ConcurrentHashMap<>();

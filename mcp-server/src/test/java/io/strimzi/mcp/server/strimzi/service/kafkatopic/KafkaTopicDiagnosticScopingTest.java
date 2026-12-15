@@ -63,6 +63,9 @@ class KafkaTopicDiagnosticScopingTest {
 
     @Test
     void testConsumerLagCoversTheTopicOverFifteenMinutesPerGroup() {
+        when(exporterMetricsService.getKafkaExporterMetrics("kafka", "my-cluster", null,
+            "kafka_consumergroup_lag", 15, null, null, null, "TOPIC", Map.of("topic", "orders.v1")))
+            .thenReturn(KafkaExporterMetricsResponse.empty("my-cluster", "kafka", "No samples"));
         List<String> completed = new ArrayList<>();
         diagnosticService.gatherConsumerLag("kafka", "my-cluster", "orders.v1", completed, new ArrayList<>(),
             new ArrayList<>());

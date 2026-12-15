@@ -25,3 +25,8 @@ java_install:
 java_clean:
 	echo "Cleaning Maven build ..."
 	./mvnw clean
+
+.PHONY: spotbugs
+spotbugs:
+	echo "Running SpotBugs ..."
+	./mvnw $(MVN_ARGS) spotbugs:check
