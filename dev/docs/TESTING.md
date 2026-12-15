@@ -37,7 +37,7 @@ Code coverage is collected using JaCoCo and is gated behind a Maven profile to k
 Reports are generated at `<module>/target/site/jacoco/index.html`.
 The `systemtest` module is excluded from coverage collection (`jacoco.skip=true`).
 
-CI runs with `-Pcoverage` and uploads reports as a build artifact.
+CI runs the tests with `-Pcoverage` and uploads the reports to [Codecov](https://codecov.io/gh/strimzi/mcp) (configuration in `.github/codecov.yml`).
 
 ## System tests
 

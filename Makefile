@@ -20,6 +20,10 @@ release_maven:
 	echo "Update pom versions to $(RELEASE_VERSION)"
 	./mvnw $(MVN_ARGS) versions:set -DnewVersion=$(shell echo $(RELEASE_VERSION) | tr a-z A-Z) -DgenerateBackupPoms=false
 
+.PHONY: docu_check
+docu_check:
+	./mvnw $(MVN_ARGS) -N -Pdocs package
+
 .PHONY: print_version
 print_version:
 	@echo $(RELEASE_VERSION)
