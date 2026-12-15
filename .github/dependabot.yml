@@ -11,10 +11,26 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "06:00"
+    # Quarkus and quarkus-mcp-server get their own PRs: their upgrades need investigation
+    # (Quarkus majors follow the LTS migration) and must not block the other bumps.
     groups:
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+      quarkus-mcp-server:
+        patterns:
+          - "io.quarkiverse.mcp*"
       dependencies:
         patterns:
           - "*"
+        exclude-patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse.mcp*"
+    ignore:
+      # A Quarkus major upgrade is done by hand when we move to the next LTS
+      - dependency-name: "io.quarkus*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
