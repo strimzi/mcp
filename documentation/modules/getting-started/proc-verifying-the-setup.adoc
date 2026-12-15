@@ -18,7 +18,8 @@ If it says it cannot find any clusters or cannot connect, check that the MCP ser
 [id='production-deployment-{context}']
 == Production deployment
 
-For production use, deploy the MCP server inside your Kubernetes cluster using the prod overlay:
+For production use, deploy the MCP server inside your Kubernetes cluster using the prod overlay.
+Deploy it from a release tag, or from the release archive (`{ReleaseFile}`) as described in xref:assembly-installing-installing[the installation guide]:
 
 [source,bash,subs="attributes+"]
 ----

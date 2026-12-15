@@ -20,4 +20,4 @@ The `install/strimzi-mcp/base/` directory contains the following resources:
 |`../optional/rolebinding-sensitive.yaml` |RoleBinding |Companion RoleBinding for the sensitive Role
 |===
 
-For the full directory structure and overlay details, see the {GitHubRepo}/tree/main/install/strimzi-mcp[install README].
+For the full directory structure and overlay details, see the `README.md` file in the `install/strimzi-mcp/` directory, or the {GitHubRepo}/tree/main/install/strimzi-mcp[install README] on GitHub.

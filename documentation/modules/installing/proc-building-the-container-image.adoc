@@ -17,4 +17,4 @@ DOCKER_REGISTRY=quay.io DOCKER_ORG=your-org DOCKER_TAG=latest make docker_tag do
 
 Set `DOCKER_CMD=podman` to build with Podman instead of Docker.
 
-The default image location is `quay.io/strimzi/mcp:latest`.
+The default image location is `{McpImage}:{McpImageTag}`.

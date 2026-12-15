@@ -10,9 +10,14 @@ For a local setup or quick evaluation (no build required), see xref:assembly-get
 
 Before you begin, review the xref:con-prerequisites-overview[prerequisites].
 
+include::../modules/installing/con-downloading-deployment-files.adoc[leveloffset=+1]
+
 include::../modules/installing/proc-deploying-strimzi.adoc[leveloffset=+1]
 
+// Requires the source tree; omitted where a pre-built image is supplied.
+ifndef::SkipBuildDetails[]
 include::../modules/installing/proc-building-the-container-image.adoc[leveloffset=+1]
+endif::SkipBuildDetails[]
 
 include::../modules/installing/proc-deploying-to-kubernetes-overlays.adoc[leveloffset=+1]
 

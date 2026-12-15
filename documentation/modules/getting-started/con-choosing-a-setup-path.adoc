@@ -18,9 +18,11 @@ Pick the option that matches your environment:
 |Docker or Podman
 |Quick evaluation on any machine with a container runtime
 
+ifndef::SkipBuildDetails[]
 |xref:proc-building-from-source-{context}[C -- Build from source]
 |Java {JavaVersion}, Maven, `git`
 |Development and contributions
+endif::SkipBuildDetails[]
 |===
 
 All options end with the same xref:proc-connecting-an-ai-assistant-{context}[connect your AI assistant] step.

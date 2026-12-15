@@ -32,14 +32,14 @@ Failed to pull image: unauthorized
 
 Solution:
 
-[source,bash]
+[source,bash,subs="attributes+"]
 ----
 # Verify image exists
-docker pull quay.io/strimzi/mcp:latest
+docker pull {McpImage}:{McpImageTag}
 
 # Create image pull secret if needed
 kubectl create secret docker-registry regcred \
-  --docker-server=quay.io \
+  --docker-server={McpImageRegistry} \
   --docker-username=<username> \
   --docker-password=<password> \
   -n strimzi-mcp

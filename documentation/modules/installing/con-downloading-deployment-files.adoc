@@ -1,0 +1,43 @@
+// Module included in the following assemblies:
+// assembly-installing.adoc
+
+[id='con-downloading-deployment-files-{context}']
+= Downloading the deployment files
+
+Each release of the {StrimziMcp} provides a release archive (`{ReleaseFile}`) on the {ReleaseDownload}.
+Download and extract it:
+
+[source,bash,subs="attributes+"]
+----
+tar -xzf {ReleaseFile}
+cd mcp-{ProductVersion}
+----
+
+Run the `kubectl apply -k install/...` commands in this guide from this directory, so that the `install/strimzi-mcp/` paths resolve.
+
+The archive contains:
+
+`install/strimzi-mcp/`::
+The https://kustomize.io/[Kustomize] manifests for deploying the server to Kubernetes, with the container image pinned to `{McpImage}:{ProductVersion}`:
++
+* `base/` - the resources applied in every environment: namespace, service account, cluster role, cluster role binding, deployment, and service.
+Apply this directory on its own for a minimal deployment.
+* `overlays/` - environment-specific variants that build on `base/`.
+Choose the one that matches your environment, as described in xref:proc-deploying-to-kubernetes-overlays-{context}[].
+* `optional/` - resources that are not part of any overlay and are applied individually when you need them, such as the roles that grant access to sensitive resources, the Loki log-access roles, and a `PodMonitor` for Prometheus.
+
+`quarkus-app/`::
+The server binaries, the same ones as in the container image.
+
+`LICENSE`, `README.md`, `CHANGELOG.md`::
+The license, the project README, and the changes in each release.
+
+For a description of each resource in `base/`, see xref:ref-deployment-resources-{context}[].
+
+The release page also provides the attestation bundle `release-<version>.intoto.jsonl`.
+To check that the archive was built by the {StrimziMcp} release workflow, verify it with the https://cli.github.com/[GitHub CLI]:
+
+[source,bash,subs="attributes+"]
+----
+gh attestation verify {ReleaseFile} --repo strimzi/mcp --signer-repo strimzi/github-actions
+----
