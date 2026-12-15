@@ -52,3 +52,8 @@ docs/superpowers/
 docker-images/*/tmp/
 docker-images/*/*.tar.gz
 sbom/
+
+# Release archive (make release)
+# Version-shaped, so that /mcp-*/ does not match mcp-server/
+/mcp-[0-9]*/
+/mcp-[0-9]*.tar.gz
